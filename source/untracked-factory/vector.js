@@ -5,7 +5,7 @@
 // #### Imports
 import { constructors } from '../core/library.js';
 
-import { doCreate, isa_number, isa_obj, xt, xta, Ωempty } from '../helper/utilities.js';
+import { doCreate, isa_obj, xt, xta, Ωempty } from '../helper/utilities.js';
 
 // Shared constants
 import { _atan2, _cos, _isArray, _isFinite, _sin, _sqrt, T_VECTOR } from '../helper/shared-vars.js';
