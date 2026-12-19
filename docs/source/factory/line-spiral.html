@@ -1037,7 +1037,10 @@ P.<span class="hljs-property">calculateLocalPathAdditionalActions</span> = <span
 
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">pathDefinition</span> = <span class="hljs-variable language_">this</span>.<span class="hljs-property">pathDefinition</span>.<span class="hljs-title function_">replace</span>(<span class="hljs-string">`<span class="hljs-subst">${ZERO_PATH}</span> `</span>, <span class="hljs-string">`m<span class="hljs-subst">${-x / scale}</span>,<span class="hljs-subst">${-y / scale}</span>`</span>);
 
-    <span class="hljs-variable language_">this</span>.<span class="hljs-property">pathCalculatedOnce</span> = <span class="hljs-literal">false</span>;</pre></div></div>
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">pathCalculatedOnce</span> = <span class="hljs-literal">false</span>;
+
+    <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">calculateLocalPath</span>(<span class="hljs-literal">true</span>);
+};</pre></div></div>
             
         </li>
         
@@ -1048,15 +1051,9 @@ P.<span class="hljs-property">calculateLocalPathAdditionalActions</span> = <span
               <div class="sswrap ">
                 <a class="ss" href="#section-23">&#x00a7;</a>
               </div>
-              <p>ALWAYS, when invoking <code>calculateLocalPath</code> from <code>calculateLocalPathAdditionalActions</code>, include the second argument, set to <code>true</code>! Failure to do this leads to an infinite loop which will make your machine weep.</p>
-<ul>
-<li>We need to recalculate the local path to take into account the offset required to put the Spiral entity’s start coordinates at the top-left of the local box, and to recalculate the data used by other artefacts to place themselves on, or move along, its path.</li>
-</ul>
+              <h4 id="factories">Factories</h4>
 
             </div>
-            
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">calculateLocalPath</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">pathDefinition</span>, <span class="hljs-literal">true</span>);
-};</pre></div></div>
             
         </li>
         
@@ -1066,19 +1063,6 @@ P.<span class="hljs-property">calculateLocalPathAdditionalActions</span> = <span
               
               <div class="sswrap ">
                 <a class="ss" href="#section-24">&#x00a7;</a>
-              </div>
-              <h4 id="factories">Factories</h4>
-
-            </div>
-            
-        </li>
-        
-        
-        <li id="section-25">
-            <div class="annotation">
-              
-              <div class="sswrap ">
-                <a class="ss" href="#section-25">&#x00a7;</a>
               </div>
               <h5 id="makespiral">makeSpiral</h5>
 <p>A spiral drawn from an inner-radius outwards by a given number of loops, with the distance between each loop determined by a given increment. Accepts argument with attributes:</p>

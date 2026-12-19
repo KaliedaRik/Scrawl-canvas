@@ -604,7 +604,7 @@
 
 <span class="hljs-keyword">import</span> { colorEngine } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./color-engine.js&#x27;</span>;
 
-<span class="hljs-keyword">import</span> { releaseArray, requestArray } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./array-pool.js&#x27;</span>;
+<span class="hljs-keyword">import</span> { releaseArray, requestArray, requestUI8Array, releaseUI8Array } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./array-pool.js&#x27;</span>;
 
 <span class="hljs-keyword">import</span> { makeAnimation } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../factory/animation.js&#x27;</span>;
 
@@ -796,8 +796,11 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
 
     <span class="hljs-keyword">let</span> i, iz, actData, a;
 
-    <span class="hljs-keyword">const</span> itemInWorkstore = <span class="hljs-title function_">getWorkstoreItem</span>(identifier);
-    <span class="hljs-keyword">if</span> (itemInWorkstore) <span class="hljs-keyword">return</span> itemInWorkstore;
+    <span class="hljs-keyword">if</span> (identifier) {
+
+        <span class="hljs-keyword">const</span> itemInWorkstore = <span class="hljs-title function_">getWorkstoreItem</span>(identifier);
+        <span class="hljs-keyword">if</span> (itemInWorkstore) <span class="hljs-keyword">return</span> itemInWorkstore;
+    }
 
     actions.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
 
@@ -820,9 +823,17 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             <span class="hljs-keyword">if</span> (a) a.<span class="hljs-title function_">call</span>(<span class="hljs-variable language_">this</span>, actData);
         }
 
-        <span class="hljs-keyword">if</span> (identifier) <span class="hljs-title function_">setWorkstoreItem</span>(identifier, cache.<span class="hljs-property">work</span>);
+        <span class="hljs-keyword">const</span> result = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Uint8ClampedArray</span>(cache.<span class="hljs-property">work</span>.<span class="hljs-property">data</span>),
+            cache.<span class="hljs-property">work</span>.<span class="hljs-property">width</span>,
+            cache.<span class="hljs-property">work</span>.<span class="hljs-property">height</span>
+        );
 
-        <span class="hljs-keyword">return</span> cache.<span class="hljs-property">work</span>;
+        <span class="hljs-title function_">releaseCacheImageData</span>();
+
+        <span class="hljs-keyword">if</span> (identifier) <span class="hljs-title function_">setWorkstoreItem</span>(identifier, result);
+
+        <span class="hljs-keyword">return</span> result;
     }
     <span class="hljs-keyword">return</span> image;
 };</pre></div></div>
@@ -857,10 +868,15 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
 
     cache = {};
 
-    <span class="hljs-keyword">const</span> { width, height, data } = image;
+    <span class="hljs-keyword">const</span> { width, height, data } = image,
+        sourceArray = <span class="hljs-title function_">requestUI8Array</span>(data.<span class="hljs-property">length</span>),
+        workArray = <span class="hljs-title function_">requestUI8Array</span>(data.<span class="hljs-property">length</span>);
 
-    cache.<span class="hljs-property">source</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Uint8ClampedArray</span>(data), width, height);
-    cache.<span class="hljs-property">work</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Uint8ClampedArray</span>(data), width, height);
+    sourceArray.<span class="hljs-title function_">set</span>(data);
+    workArray.<span class="hljs-title function_">set</span>(data);
+
+    cache.<span class="hljs-property">source</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(sourceArray, width, height);
+    cache.<span class="hljs-property">work</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(workArray, width, height);
 };</pre></div></div>
             
         </li>
@@ -876,7 +892,26 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> getRandomNumbers = <span class="hljs-keyword">function</span> (<span class="hljs-params">items = {}</span>) {
+            <div class="content"><div class='highlight'><pre>
+<span class="hljs-keyword">const</span> releaseCacheImageData = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+
+    <span class="hljs-keyword">if</span> (!cache) <span class="hljs-keyword">return</span>;
+
+    <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">keys</span>(cache).<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">key</span> =&gt;</span> {
+
+        <span class="hljs-keyword">const</span> item = cache[key];
+
+        <span class="hljs-keyword">if</span> (item) {
+
+            <span class="hljs-keyword">if</span> (item.<span class="hljs-property">constructor</span> === <span class="hljs-title class_">ImageData</span> &amp;&amp; item.<span class="hljs-property">data</span>) <span class="hljs-title function_">releaseUI8Array</span>(item.<span class="hljs-property">data</span>);
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (item.<span class="hljs-property">constructor</span> === <span class="hljs-title class_">Uint8ClampedArray</span>) <span class="hljs-title function_">releaseUI8Array</span>(item);
+        }
+    });
+
+    cache = <span class="hljs-literal">null</span>;
+};
+
+<span class="hljs-keyword">const</span> getRandomNumbers = <span class="hljs-keyword">function</span> (<span class="hljs-params">items = {}</span>) {
 
     <span class="hljs-keyword">const</span> {
         seed = <span class="hljs-variable constant_">DEFAULT_SEED</span>,
@@ -885,7 +920,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         type = <span class="hljs-variable constant_">RANDOM</span>,
     } = items;
 
-    <span class="hljs-keyword">const</span> name = <span class="hljs-string">`random-<span class="hljs-subst">${seed}</span>-<span class="hljs-subst">${length}</span>-<span class="hljs-subst">${type}</span>`</span>,
+    <span class="hljs-keyword">const</span> name = <span class="hljs-string">`random-<span class="hljs-subst">${seed}</span>-<span class="hljs-subst">${length}</span>-<span class="hljs-subst">${imgWidth}</span>-<span class="hljs-subst">${type}</span>`</span>,
         itemInWorkstore = <span class="hljs-title function_">getWorkstoreItem</span>(name);
 
     <span class="hljs-keyword">if</span> (itemInWorkstore) <span class="hljs-keyword">return</span> itemInWorkstore;
@@ -1026,8 +1061,8 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
     <span class="hljs-keyword">const</span> getAlphaData = <span class="hljs-keyword">function</span> (<span class="hljs-params">image</span>) {
 
         <span class="hljs-keyword">const</span> { width, height, <span class="hljs-attr">data</span>:iData } = image,
-            aImg = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(width, height),
-            aData = aImg.<span class="hljs-property">data</span>;
+            aData = <span class="hljs-title function_">requestUI8Array</span>(width * height * <span class="hljs-number">4</span>, <span class="hljs-number">0</span>),
+            aImg = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(aData, width, height);
 
         <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">3</span>, len = iData.<span class="hljs-property">length</span>; i &lt; len; i += <span class="hljs-number">4</span>) {
 
@@ -1064,7 +1099,11 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
 
     <span class="hljs-keyword">if</span> (!requirements.<span class="hljs-property">lineOut</span> || !cache[requirements.<span class="hljs-property">lineOut</span>]) {
 
-        lineOut = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(lineIn.<span class="hljs-property">width</span>, lineIn.<span class="hljs-property">height</span>);
+        lineOut = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(
+            <span class="hljs-title function_">requestUI8Array</span>(lineIn.<span class="hljs-property">width</span> * lineIn.<span class="hljs-property">height</span> * <span class="hljs-number">4</span>, <span class="hljs-number">0</span>),
+            lineIn.<span class="hljs-property">width</span>,
+            lineIn.<span class="hljs-property">height</span>
+        );
 
         <span class="hljs-keyword">if</span> (requirements.<span class="hljs-property">lineOut</span>) cache[requirements.<span class="hljs-property">lineOut</span>] = lineOut;
     }
@@ -1086,7 +1125,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> processResults = <span class="hljs-keyword">function</span> (<span class="hljs-params">store, incoming, ratio</span>) {
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> processResults = <span class="hljs-keyword">function</span> (<span class="hljs-params">store, incoming, ratio, releaseIncoming = <span class="hljs-literal">false</span></span>) {
 
     <span class="hljs-keyword">const</span> sData = store.<span class="hljs-property">data</span>,
         iData = incoming.<span class="hljs-property">data</span>;</pre></div></div>
@@ -1104,11 +1143,16 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (ratio &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (ratio &lt;= <span class="hljs-number">0</span>) {
+
+        <span class="hljs-keyword">if</span> (releaseIncoming) <span class="hljs-title function_">releaseUI8Array</span>(iData);
+        <span class="hljs-keyword">return</span>;
+    }
 
     <span class="hljs-keyword">if</span> (ratio &gt;= <span class="hljs-number">1</span>) {
 
         sData.<span class="hljs-title function_">set</span>(iData);
+        <span class="hljs-keyword">if</span> (releaseIncoming) <span class="hljs-title function_">releaseUI8Array</span>(iData);
         <span class="hljs-keyword">return</span>;
     }</pre></div></div>
             
@@ -1236,6 +1280,8 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             
             <div class="content"><div class='highlight'><pre>        s32[p] = ((o_hi &lt;&lt; <span class="hljs-number">8</span>) &amp; <span class="hljs-number">0xFF00FF00</span>) | o_lo;
     }
+
+    <span class="hljs-keyword">if</span> (releaseIncoming) <span class="hljs-title function_">releaseUI8Array</span>(iData);
 };
 
 <span class="hljs-keyword">const</span> transferDataUnchanged = <span class="hljs-keyword">function</span> (<span class="hljs-params">oData, iData, len</span>) {
@@ -1436,7 +1482,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -1527,7 +1573,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -1657,7 +1703,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -1780,7 +1826,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -1816,6 +1862,10 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (!mix) {
 
             <span class="hljs-title function_">transferDataUnchanged</span>(output.<span class="hljs-property">data</span>, input.<span class="hljs-property">data</span>, input.<span class="hljs-property">data</span>.<span class="hljs-property">length</span>);
+
+            <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
+
             <span class="hljs-keyword">return</span>;
         }
 
@@ -1845,7 +1895,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (!hasOverlap) {
 
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
             <span class="hljs-keyword">return</span>;
         }
 
@@ -2129,7 +2179,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -2323,7 +2373,8 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
 
             oData.<span class="hljs-title function_">set</span>(iData);
 
-            <span class="hljs-keyword">const</span> hold = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Uint8ClampedArray</span>(iData);
+            <span class="hljs-keyword">const</span> hold = <span class="hljs-title function_">requestUI8Array</span>(iData.<span class="hljs-property">length</span>);
+            hold.<span class="hljs-title function_">set</span>(iData);
 
             <span class="hljs-keyword">let</span> pass, counter, rIdx, gIdx, bIdx, aIdx, startX, endX, width, height, sx, ex, y, rowBase, step4, sumR, sumG, sumB, sumA, countRGB, totalCount, idx, c, aVal, startY, endY, sy, ey, x, stepRow4, pr, pg, pb, pa, base, pos, count;
 
@@ -2607,10 +2658,11 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
                     <span class="hljs-keyword">if</span> (pass &lt; passesVertical - <span class="hljs-number">1</span>) hold.<span class="hljs-title function_">set</span>(oData);
                 }
             }
+            <span class="hljs-title function_">releaseUI8Array</span>(hold);
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -2693,7 +2745,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -3032,7 +3084,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -3160,7 +3212,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -3289,7 +3341,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -3320,6 +3372,10 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (!mix) {
 
             <span class="hljs-title function_">transferDataUnchanged</span>(output.<span class="hljs-property">data</span>, input.<span class="hljs-property">data</span>, input.<span class="hljs-property">data</span>.<span class="hljs-property">length</span>);
+
+            <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
+
             <span class="hljs-keyword">return</span>;
         }
 
@@ -3353,7 +3409,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
                 o32.<span class="hljs-title function_">set</span>(i32);
 
                 <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-                <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+                <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
 
                 <span class="hljs-keyword">return</span>;
 
@@ -3373,7 +3429,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (!hasOverlap || compose === <span class="hljs-variable constant_">CLEAR</span>) {
 
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
             <span class="hljs-keyword">return</span>;
         }
 
@@ -3554,7 +3610,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -3879,7 +3935,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -3902,6 +3958,10 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (!mix) {
 
             <span class="hljs-title function_">transferDataUnchanged</span>(output.<span class="hljs-property">data</span>, input.<span class="hljs-property">data</span>, input.<span class="hljs-property">data</span>.<span class="hljs-property">length</span>);
+
+            <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
+
             <span class="hljs-keyword">return</span>;
         }
 
@@ -4036,7 +4096,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -4205,7 +4265,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -4276,7 +4336,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -4930,7 +4990,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
                 }
             }
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
 
             <span class="hljs-keyword">return</span>;
         }
@@ -5003,7 +5063,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -5227,7 +5287,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -5288,7 +5348,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -5348,7 +5408,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -5502,7 +5562,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -5725,7 +5785,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -5861,7 +5921,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6006,7 +6066,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             out32.<span class="hljs-title function_">set</span>(src32);
 
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
 
             <span class="hljs-title function_">releaseArray</span>(nzIdx, nzW);
 
@@ -6163,7 +6223,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-title function_">releaseArray</span>(nzIdx, nzW);
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6237,7 +6297,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6375,7 +6435,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6463,7 +6523,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6527,7 +6587,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6625,7 +6685,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6825,7 +6885,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -6998,7 +7058,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -7024,12 +7084,17 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             <span class="hljs-attr">height</span>: hostH,
         } = cache.<span class="hljs-property">source</span>;
 
-        <span class="hljs-keyword">const</span> specifiedIdentifier = <span class="hljs-string">`<span class="hljs-subst">${identifier}</span>_<span class="hljs-subst">${hostW}</span>_<span class="hljs-subst">${hostH}</span>`</span>;
+        <span class="hljs-keyword">const</span> specifiedIdentifier = <span class="hljs-string">`<span class="hljs-subst">${identifier}</span>_<span class="hljs-subst">${hostW}</span>_<span class="hljs-subst">${hostH}</span>`</span>,
+            item = <span class="hljs-title function_">getWorkstoreItem</span>(specifiedIdentifier),
+            data = <span class="hljs-title function_">requestUI8Array</span>(hostW * hostH * <span class="hljs-number">4</span>, <span class="hljs-number">0</span>),
+            img = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(data, hostW, hostH);
 
-        <span class="hljs-keyword">const</span> item = <span class="hljs-title function_">getWorkstoreItem</span>(specifiedIdentifier);
+        <span class="hljs-keyword">if</span> (item &amp;&amp; item.<span class="hljs-property">width</span> === hostW &amp;&amp; item.<span class="hljs-property">height</span> === hostH) {
 
-        <span class="hljs-keyword">if</span> (item &amp;&amp; item.<span class="hljs-property">width</span> === hostW &amp;&amp; item.<span class="hljs-property">height</span> === hostH) cache[lineOut] = item;
-        <span class="hljs-keyword">else</span> cache[lineOut] = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ImageData</span>(hostW, hostH);
+            data.<span class="hljs-title function_">set</span>(item.<span class="hljs-property">data</span>);
+        }
+
+        cache[lineOut] = img;
     },</pre></div></div>
             
         </li>
@@ -7231,7 +7296,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -7489,7 +7554,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             <span class="hljs-title function_">setLastUsedReducePalette</span>(palette);
 
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
 
             <span class="hljs-keyword">return</span>;
         }</pre></div></div>
@@ -7581,7 +7646,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             <span class="hljs-title function_">setLastUsedReducePalette</span>(palette);
 
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
 
             <span class="hljs-keyword">return</span>;
         }</pre></div></div>
@@ -7826,7 +7891,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             </div>
             
             <div class="content"><div class='highlight'><pre>        <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -7909,7 +7974,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -7982,7 +8047,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -8101,7 +8166,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -8378,7 +8443,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -8498,7 +8563,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -9094,8 +9159,10 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (!nTiles) {
 
             <span class="hljs-title function_">transferDataUnchanged</span>(oData, iData, len);
+
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
+
             <span class="hljs-keyword">return</span>;
         }
 
@@ -9269,7 +9336,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -9348,7 +9415,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -9605,8 +9672,10 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (strength === <span class="hljs-number">0</span> || radius &lt;= <span class="hljs-number">0</span>) {
 
             <span class="hljs-title function_">transferDataUnchanged</span>(oData, iData, len);
+
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
+
             <span class="hljs-keyword">return</span>;
         }
 
@@ -9832,7 +9901,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         }
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -9865,7 +9934,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-title function_">transferDataUnchanged</span>(oData, iData, len);
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -9948,7 +10017,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             }
         }
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },</pre></div></div>
             
         </li>
@@ -10029,7 +10098,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-title function_">transferDataUnchanged</span>(oData, iData, len);
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
 
         <span class="hljs-keyword">return</span>;
     }
@@ -10176,7 +10245,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
     }
 
     <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-    <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+    <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
 },</pre></div></div>
             
         </li>
@@ -10376,7 +10445,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
             out32.<span class="hljs-title function_">set</span>(src32);
 
             <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+            <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
             <span class="hljs-keyword">return</span>;
         }
 
@@ -10983,7 +11052,7 @@ P.<span class="hljs-property">action</span> = <span class="hljs-keyword">functio
         <span class="hljs-keyword">if</span> (premultiply) <span class="hljs-title function_">unpremultiply_u32</span>(out32, pixels);
 
         <span class="hljs-keyword">if</span> (lineOut) <span class="hljs-title function_">processResults</span>(output, input, <span class="hljs-number">1</span> - opacity);
-        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity);
+        <span class="hljs-keyword">else</span> <span class="hljs-title function_">processResults</span>(cache.<span class="hljs-property">work</span>, output, opacity, <span class="hljs-literal">true</span>);
     },
 };</pre></div></div>
             

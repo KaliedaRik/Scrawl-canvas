@@ -630,6 +630,7 @@
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { constructors } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../core/library.js&#x27;</span>;
 <span class="hljs-keyword">import</span> { seededRandomNumberGenerator } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/random-seed.js&#x27;</span>;
 <span class="hljs-keyword">import</span> { getWorkstoreItem, setWorkstoreItem } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/workstore.js&#x27;</span>;
+<span class="hljs-keyword">import</span> { releaseFloat32Array, requestFloat32Array } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/array-pool.js&#x27;</span>;
 
 <span class="hljs-keyword">import</span> { doCreate, easeEngines, interpolate, mergeOver, λfirstArg, λ<span class="hljs-literal">null</span>, λcloneError, Ωempty } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/utilities.js&#x27;</span>;
 
@@ -704,7 +705,7 @@
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">perm</span> = [];
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">permMod8</span> = [];
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">values</span> = [];
-    <span class="hljs-variable language_">this</span>.<span class="hljs-property">grad</span> = [];
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">grad</span> = <span class="hljs-literal">null</span>;
 
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">noiseValues</span> = <span class="hljs-literal">null</span>;
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">rawNoiseValues</span> = <span class="hljs-literal">null</span>;
@@ -1032,9 +1033,13 @@ P.<span class="hljs-property">saveAsPacket</span> = <span class="hljs-keyword">f
                 <a class="ss" href="#section-23">&#x00a7;</a>
               </div>
               <h4 id="kill-management">Kill management</h4>
-<p>No additional kill functionality required</p>
 
             </div>
+            
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">factoryKill</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+
+    <span class="hljs-title function_">releaseFloat32Array</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">rawNoiseValues</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">noiseValues</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">grad</span>);
+};</pre></div></div>
             
         </li>
         
@@ -1374,8 +1379,10 @@ P.<span class="hljs-property">cleanNoise</span> = <span class="hljs-keyword">fun
 
                 noiseEngine.<span class="hljs-property">init</span>.<span class="hljs-title function_">call</span>(<span class="hljs-variable language_">this</span>);
 
+                <span class="hljs-title function_">releaseFloat32Array</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">rawNoiseValues</span>);
+
                 <span class="hljs-keyword">const</span> getNoiseValue = noiseEngine.<span class="hljs-property">getNoiseValue</span>.<span class="hljs-title function_">bind</span>(<span class="hljs-variable language_">this</span>),
-                    rawNoiseValues = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Float32Array</span>(width * height);
+                    rawNoiseValues = <span class="hljs-title function_">requestFloat32Array</span>(width * height);
 
                 <span class="hljs-keyword">let</span> max = -<span class="hljs-number">1000</span>,
                     min = <span class="hljs-number">1000</span>;
@@ -1447,8 +1454,10 @@ P.<span class="hljs-property">cleanNoise</span> = <span class="hljs-keyword">fun
 
                 <span class="hljs-variable language_">this</span>.<span class="hljs-property">dirtyNoiseOutput</span> = <span class="hljs-literal">false</span>;
 
+                <span class="hljs-title function_">releaseFloat32Array</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">noiseValues</span>);
+
                 <span class="hljs-keyword">const</span> rawNoiseValues = <span class="hljs-variable language_">this</span>.<span class="hljs-property">rawNoiseValues</span>,
-                    noiseValues = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Float32Array</span>(width * height),
+                    noiseValues = <span class="hljs-title function_">requestFloat32Array</span>(width * height),
                     min = <span class="hljs-variable language_">this</span>.<span class="hljs-property">rawNoiseMin</span>,
                     noiseSpan = <span class="hljs-variable language_">this</span>.<span class="hljs-property">rawNoiseMax</span> - min;
 
@@ -1574,26 +1583,35 @@ P.<span class="hljs-property">getOutputValue</span> = <span class="hljs-keyword"
 
         <span class="hljs-attr">init</span>: <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
 
-            <span class="hljs-keyword">const</span> {grad, size, rndEngine} = <span class="hljs-variable language_">this</span>;
+            <span class="hljs-keyword">const</span> { size, rndEngine } = <span class="hljs-variable language_">this</span>;
 
-            <span class="hljs-keyword">let</span> dist;
+            <span class="hljs-title function_">releaseFloat32Array</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">grad</span>);
 
-            grad.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">const</span> grad = <span class="hljs-title function_">requestFloat32Array</span>(size * <span class="hljs-number">2</span>);
 
-            <span class="hljs-keyword">for</span>(<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; size; i++) {
+            <span class="hljs-keyword">let</span> x, y, dist, index;
 
-                grad[i] = [(rndEngine.<span class="hljs-title function_">random</span>() * <span class="hljs-number">2</span>) - <span class="hljs-number">1</span>, (rndEngine.<span class="hljs-title function_">random</span>() * <span class="hljs-number">2</span>) - <span class="hljs-number">1</span>];
-                dist = <span class="hljs-title function_">_sqrt</span>(grad[i][<span class="hljs-number">0</span>] *  grad[i][<span class="hljs-number">0</span>] + grad[i][<span class="hljs-number">1</span>] * grad[i][<span class="hljs-number">1</span>]);
-                grad[i][<span class="hljs-number">0</span>] /= dist;
-                grad[i][<span class="hljs-number">1</span>] /= dist;
+             <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; size; i++) {
+
+                index = i * <span class="hljs-number">2</span>;
+
+                x = (rndEngine.<span class="hljs-title function_">random</span>() * <span class="hljs-number">2</span>) - <span class="hljs-number">1</span>;
+                y = (rndEngine.<span class="hljs-title function_">random</span>() * <span class="hljs-number">2</span>) - <span class="hljs-number">1</span>;
+
+                dist = <span class="hljs-title function_">_sqrt</span>((x * x) + (y * y));
+
+                grad[index] = x / dist;
+                grad[index + <span class="hljs-number">1</span>] = y / dist;
             }
+
+            <span class="hljs-variable language_">this</span>.<span class="hljs-property">grad</span> = grad;
         },
 
         <span class="hljs-attr">getNoiseValue</span>: <span class="hljs-keyword">function</span> (<span class="hljs-params">x, y</span>) {
 
             <span class="hljs-keyword">const</span> {size, perm, grad, smoothing} = <span class="hljs-variable language_">this</span>;
 
-            <span class="hljs-keyword">let</span> u, v;
+            <span class="hljs-keyword">let</span> u, v, g;
 
             <span class="hljs-keyword">const</span> floorX = <span class="hljs-title function_">_floor</span>(x),
                 floorY = <span class="hljs-title function_">_floor</span>(y),
@@ -1617,12 +1635,20 @@ P.<span class="hljs-property">getOutputValue</span> = <span class="hljs-keyword"
             <span class="hljs-keyword">const</span> sx = <span class="hljs-title function_">smoothing</span>(rx0),
                 sy = <span class="hljs-title function_">smoothing</span>(ry0);
 
-            u = rx0 * grad[b00][<span class="hljs-number">0</span>] + ry0 * grad[b00][<span class="hljs-number">1</span>];
-            v = rx1 * grad[b10][<span class="hljs-number">0</span>] + ry0 * grad[b10][<span class="hljs-number">1</span>];
+            g = b00 * <span class="hljs-number">2</span>;
+            u = (rx0 * grad[g]) + (ry0 * grad[g + <span class="hljs-number">1</span>]);
+
+            g = b10 * <span class="hljs-number">2</span>;
+            v = (rx1 * grad[g]) + (ry0 * grad[g + <span class="hljs-number">1</span>]);
+
             <span class="hljs-keyword">const</span> a = <span class="hljs-title function_">interpolate</span>(sx, u, v);
 
-            u = rx0 * grad[b01][<span class="hljs-number">0</span>] + ry1 * grad[b01][<span class="hljs-number">1</span>];
-            v = rx1 * grad[b11][<span class="hljs-number">0</span>] + ry1 * grad[b11][<span class="hljs-number">1</span>];
+            g = b01 * <span class="hljs-number">2</span>;
+            u = (rx0 * grad[g]) + (ry1 * grad[g + <span class="hljs-number">1</span>]);
+
+            g = b11 * <span class="hljs-number">2</span>;
+            v = (rx1 * grad[g]) + (ry1 * grad[g + <span class="hljs-number">1</span>]);
+
             <span class="hljs-keyword">const</span> b = <span class="hljs-title function_">interpolate</span>(sx, u, v);
 
             <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span> * (<span class="hljs-number">1</span> + <span class="hljs-title function_">interpolate</span>(sy, a, b));

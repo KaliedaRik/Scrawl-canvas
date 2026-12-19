@@ -651,7 +651,8 @@
             </div>
             
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> noiseAsset = <span class="hljs-title function_">makeNoiseAsset</span>({
-    <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;SC-gradient-engine-noise-asset&#x27;</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;SC-core-gradient-engine-noise-asset&#x27;</span>,
+    <span class="hljs-attr">generateVisualOutput</span>: <span class="hljs-literal">false</span>,
 });
 
 <span class="hljs-keyword">const</span> noiseDefs = noiseAsset.<span class="hljs-property">stateAttributeDefaults</span>;</pre></div></div>
@@ -1574,13 +1575,12 @@ P.<span class="hljs-property">type</span> = <span class="hljs-variable constant_
         tPix = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Uint32Array</span>(tData.<span class="hljs-property">buffer</span>, tData.<span class="hljs-property">byteOffset</span>, tData.<span class="hljs-property">byteLength</span> &gt;&gt;&gt; <span class="hljs-number">2</span>);
 
     <span class="hljs-keyword">let</span> rows = <span class="hljs-number">0</span>,
-        index, slice;
+        index;
 
     <span class="hljs-keyword">for</span> (; rows &lt; resHeight; rows++) {
 
         index = ((minY + rows) * width) + minX;
-        slice = wPix.<span class="hljs-title function_">slice</span>(index, index + resWidth);
-        tPix.<span class="hljs-title function_">set</span>(slice, rows * resWidth);
+        tPix.<span class="hljs-title function_">set</span>(wPix.<span class="hljs-title function_">subarray</span>(index, index + resWidth), rows * resWidth);
     }
 
     result.<span class="hljs-property">x</span> = minX;
@@ -1623,11 +1623,13 @@ P.<span class="hljs-property">type</span> = <span class="hljs-variable constant_
 
     <span class="hljs-title function_">cleanOperationsCache</span>();
 
-    <span class="hljs-keyword">if</span> (operations.<span class="hljs-property">length</span>) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>, iz = operations.<span class="hljs-property">length</span>, op; i &lt; iz; i++) {
 
-        operationsCache[<span class="hljs-variable constant_">BEFORE_SPREAD</span>].<span class="hljs-title function_">push</span>(...operations.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">op</span> =&gt;</span> op.<span class="hljs-property">stage</span> === <span class="hljs-variable constant_">BEFORE_SPREAD</span>));
-        operationsCache[<span class="hljs-variable constant_">AFTER_SPREAD</span>].<span class="hljs-title function_">push</span>(...operations.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">op</span> =&gt;</span> op.<span class="hljs-property">stage</span> === <span class="hljs-variable constant_">AFTER_SPREAD</span>));
-        operationsCache[<span class="hljs-variable constant_">ON_COORDINATES</span>].<span class="hljs-title function_">push</span>(...operations.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">op</span> =&gt;</span> op.<span class="hljs-property">stage</span> === <span class="hljs-variable constant_">ON_COORDINATES</span>));
+        op = operations[i];
+
+        <span class="hljs-keyword">if</span> (op.<span class="hljs-property">stage</span> === <span class="hljs-variable constant_">BEFORE_SPREAD</span>) operationsCache[<span class="hljs-variable constant_">BEFORE_SPREAD</span>].<span class="hljs-title function_">push</span>(op);
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (op.<span class="hljs-property">stage</span> === <span class="hljs-variable constant_">AFTER_SPREAD</span>) operationsCache[<span class="hljs-variable constant_">AFTER_SPREAD</span>].<span class="hljs-title function_">push</span>(op);
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (op.<span class="hljs-property">stage</span> === <span class="hljs-variable constant_">ON_COORDINATES</span>) operationsCache[<span class="hljs-variable constant_">ON_COORDINATES</span>].<span class="hljs-title function_">push</span>(op);
     }
 };
 

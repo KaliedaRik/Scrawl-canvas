@@ -1746,7 +1746,7 @@ P.<span class="hljs-property">recalculateStopColors</span> = <span class="hljs-k
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">return</span> <span class="hljs-title function_">getWorkstoreItem</span>(workstoreName) || <span class="hljs-variable constant_">BLANK</span>;
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">return</span> (workstoreName) ? <span class="hljs-title function_">getWorkstoreItem</span>(workstoreName) : <span class="hljs-variable constant_">BLANK</span>;
 };</pre></div></div>
             
         </li>

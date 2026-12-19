@@ -637,7 +637,38 @@
             </div>
             
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> <span class="hljs-variable constant_">GET_BEZIER</span> = <span class="hljs-string">&#x27;getBezierXY&#x27;</span>,
-    <span class="hljs-variable constant_">GET_QUADRATIC</span> = <span class="hljs-string">&#x27;getQuadraticXY&#x27;</span>;</pre></div></div>
+    <span class="hljs-variable constant_">GET_QUADRATIC</span> = <span class="hljs-string">&#x27;getQuadraticXY&#x27;</span>;
+
+<span class="hljs-keyword">const</span> resultObject = {
+    <span class="hljs-attr">localPath</span>: <span class="hljs-literal">null</span>,
+    <span class="hljs-attr">length</span>: <span class="hljs-number">0</span>,
+    <span class="hljs-attr">maxX</span>: <span class="hljs-number">0</span>,
+    <span class="hljs-attr">maxY</span>: <span class="hljs-number">0</span>,
+    <span class="hljs-attr">minX</span>: <span class="hljs-number">0</span>,
+    <span class="hljs-attr">minY</span>: <span class="hljs-number">0</span>,
+    <span class="hljs-attr">unitLengths</span>: [],
+    <span class="hljs-attr">unitPartials</span>: [],
+    <span class="hljs-attr">units</span>: [],
+    <span class="hljs-attr">unitPositions</span>: [],
+    <span class="hljs-attr">unitProgression</span>: [],
+};
+
+<span class="hljs-keyword">const</span> cleanResultObject = <span class="hljs-keyword">function</span> (<span class="hljs-params">res</span>) {
+
+    res.<span class="hljs-property">localPath</span> = <span class="hljs-literal">null</span>;
+    res.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">units</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">maxX</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">maxY</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">minX</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">minY</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">unitLengths</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">unitPartials</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">unitPositions</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+    res.<span class="hljs-property">unitProgression</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+
+    <span class="hljs-keyword">return</span> res;
+};</pre></div></div>
             
         </li>
         
@@ -648,11 +679,24 @@
               <div class="sswrap ">
                 <a class="ss" href="#section-5">&#x00a7;</a>
               </div>
-              <p>We only use one pathCalcObject, but treat it like a pool of such objects for resetting to defaults</p>
+              <h4 id="export-function">Export function</h4>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> pathCalcObjectPool = [];</pre></div></div>
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">calculatePath</span> = (<span class="hljs-params">myEntity</span>) =&gt; {
+
+    <span class="hljs-keyword">const</span> {
+        <span class="hljs-attr">pathDefinition</span>: d,
+        <span class="hljs-attr">currentScale</span>: scale,
+        <span class="hljs-attr">currentStart</span>: start,
+        useAsPath,
+    } = myEntity;
+
+    <span class="hljs-keyword">const</span> result = <span class="hljs-title function_">cleanResultObject</span>(resultObject);
+
+    <span class="hljs-keyword">let</span> precision = myEntity.<span class="hljs-property">precision</span>;
+
+    <span class="hljs-keyword">if</span> (precision == <span class="hljs-literal">null</span> || <span class="hljs-built_in">isNaN</span>(precision)) precision = <span class="hljs-number">10</span>;</pre></div></div>
             
         </li>
         
@@ -662,76 +706,6 @@
               
               <div class="sswrap ">
                 <a class="ss" href="#section-6">&#x00a7;</a>
-              </div>
-              <p>Exported helper functions</p>
-
-            </div>
-            
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> requestPathCalcObject = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
-
-    <span class="hljs-keyword">if</span> (!pathCalcObjectPool.<span class="hljs-property">length</span>) pathCalcObjectPool.<span class="hljs-title function_">push</span>({
-        <span class="hljs-attr">localPath</span>: <span class="hljs-literal">null</span>,
-        <span class="hljs-attr">length</span>: <span class="hljs-number">0</span>,
-        <span class="hljs-attr">maxX</span>: <span class="hljs-number">0</span>,
-        <span class="hljs-attr">maxY</span>: <span class="hljs-number">0</span>,
-        <span class="hljs-attr">minX</span>: <span class="hljs-number">0</span>,
-        <span class="hljs-attr">minY</span>: <span class="hljs-number">0</span>,
-        <span class="hljs-attr">unitLengths</span>: [],
-        <span class="hljs-attr">unitPartials</span>: [],
-        <span class="hljs-attr">units</span>: [],
-        <span class="hljs-attr">unitPositions</span>: [],
-        <span class="hljs-attr">unitProgression</span>: [],
-        <span class="hljs-attr">xRange</span>: [],
-        <span class="hljs-attr">yRange</span>: [],
-    });
-
-    <span class="hljs-keyword">return</span> pathCalcObjectPool.<span class="hljs-title function_">shift</span>();
-};
-
-<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> releasePathCalcObject = <span class="hljs-keyword">function</span> (<span class="hljs-params">a</span>) {
-
-    a.<span class="hljs-property">localPath</span> = <span class="hljs-literal">null</span>;
-    a.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">units</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">maxX</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">maxY</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">minX</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">minY</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">unitLengths</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">unitPartials</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">unitPositions</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">unitProgression</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">xRange</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-    a.<span class="hljs-property">yRange</span>.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
-
-    pathCalcObjectPool.<span class="hljs-title function_">push</span>(a);
-};</pre></div></div>
-            
-        </li>
-        
-        
-        <li id="section-7">
-            <div class="annotation">
-              
-              <div class="sswrap ">
-                <a class="ss" href="#section-7">&#x00a7;</a>
-              </div>
-              <h4 id="export-function">Export function</h4>
-
-            </div>
-            
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">calculatePath</span> = (<span class="hljs-params">d, scale, start, useAsPath, precision, result</span>) =&gt; {
-
-    <span class="hljs-keyword">if</span> (precision == <span class="hljs-literal">null</span> || <span class="hljs-built_in">isNaN</span>(precision)) precision = <span class="hljs-number">10</span>;</pre></div></div>
-            
-        </li>
-        
-        
-        <li id="section-8">
-            <div class="annotation">
-              
-              <div class="sswrap ">
-                <a class="ss" href="#section-8">&#x00a7;</a>
               </div>
               <p>Setup local variables</p>
 
@@ -766,17 +740,29 @@
         </li>
         
         
-        <li id="section-9">
+        <li id="section-7">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-9">&#x00a7;</a>
+                <a class="ss" href="#section-7">&#x00a7;</a>
               </div>
               <p>Local function to populate the temporary myData array with data for every path partial</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">const</span> <span class="hljs-title function_">buildArrays</span> = (<span class="hljs-params">thesePoints</span>) =&gt; {
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">const</span> pointArrays = <span class="hljs-title function_">requestArray</span>();
+
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">copyPoints</span> = (<span class="hljs-params">source, start, count</span>) =&gt; {
+
+        <span class="hljs-keyword">const</span> res = <span class="hljs-title function_">requestArray</span>();
+
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; count; i++) res[i] = source[start + i];
+
+        pointArrays.<span class="hljs-title function_">push</span>(res);
+        <span class="hljs-keyword">return</span> res;
+    };
+
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">buildArrays</span> = (<span class="hljs-params">thesePoints</span>) =&gt; {
 
         myData.<span class="hljs-title function_">push</span>({
             <span class="hljs-attr">c</span>: command.<span class="hljs-title function_">toLowerCase</span>(),
@@ -802,11 +788,11 @@
         </li>
         
         
-        <li id="section-10">
+        <li id="section-8">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-10">&#x00a7;</a>
+                <a class="ss" href="#section-8">&#x00a7;</a>
               </div>
               <p>The purpose of this loop is to</p>
 <ol>
@@ -855,7 +841,7 @@
                         points[j] = (points[j] * scale) - oldX;
                         curX += points[j];
                         reflectX = reflectY = <span class="hljs-number">0</span>;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">1</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">1</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -865,7 +851,7 @@
                         points[j] = (points[j] * scale) - oldY;
                         curY += points[j];
                         reflectX = reflectY = <span class="hljs-number">0</span>;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">1</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">1</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -882,7 +868,7 @@
                         curX += points[j];
                         curY += points[j + <span class="hljs-number">1</span>];
                         reflectX = reflectY = <span class="hljs-number">0</span>;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">2</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">2</span>));
 
                         <span class="hljs-keyword">if</span> (isFirstPair) {
 
@@ -912,7 +898,7 @@
 
                             reflectX = reflectY = <span class="hljs-number">0</span>;
                         }
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">2</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">2</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -928,7 +914,7 @@
                         curY += points[j + <span class="hljs-number">3</span>];
                         reflectX = points[j] + oldX;
                         reflectY = points[j + <span class="hljs-number">1</span>] + oldY;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">4</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">4</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -945,7 +931,7 @@
                         curY += points[j + <span class="hljs-number">5</span>];
                         reflectX = points[j + <span class="hljs-number">2</span>] + oldX;
                         reflectY = points[j + <span class="hljs-number">3</span>] + oldY;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">6</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">6</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -959,7 +945,7 @@
                         curX += points[j + <span class="hljs-number">5</span>];
                         curY += points[j + <span class="hljs-number">6</span>];
                         reflectX = reflectY = <span class="hljs-number">0</span>;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">7</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">7</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -969,7 +955,7 @@
                         points[j] *= scale;
                         curX += points[j];
                         reflectX = reflectY = <span class="hljs-number">0</span>;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">1</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">1</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -979,7 +965,7 @@
                         points[j] *= scale;
                         curY += points[j];
                         reflectX = reflectY = <span class="hljs-number">0</span>;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">1</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">1</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -1005,7 +991,7 @@
 
                             reflectX = reflectY = <span class="hljs-number">0</span>;
                         }
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">2</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">2</span>));
 
                         <span class="hljs-keyword">if</span> (saved === <span class="hljs-string">&#x27;m&#x27;</span> &amp;&amp; j === <span class="hljs-number">0</span>) {
 
@@ -1029,7 +1015,7 @@
                         curY += points[j + <span class="hljs-number">3</span>];
                         reflectX = points[j] + oldX;
                         reflectY = points[j + <span class="hljs-number">1</span>] + oldY;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">4</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">4</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -1046,7 +1032,7 @@
                         curY += points[j + <span class="hljs-number">5</span>];
                         reflectX = points[j + <span class="hljs-number">2</span>] + oldX;
                         reflectY = points[j + <span class="hljs-number">3</span>] + oldY;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">6</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">6</span>));
                     }
                     <span class="hljs-keyword">break</span>;
 
@@ -1060,7 +1046,7 @@
                         curX += points[j + <span class="hljs-number">5</span>];
                         curY += points[j + <span class="hljs-number">6</span>];
                         reflectX = reflectY = <span class="hljs-number">0</span>;
-                        <span class="hljs-title function_">buildArrays</span>(points.<span class="hljs-title function_">slice</span>(j, j + <span class="hljs-number">7</span>));
+                        <span class="hljs-title function_">buildArrays</span>(<span class="hljs-title function_">copyPoints</span>(points, j, <span class="hljs-number">7</span>));
                     }
                     <span class="hljs-keyword">break</span>;
             }
@@ -1076,11 +1062,11 @@
         </li>
         
         
-        <li id="section-11">
+        <li id="section-9">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-11">&#x00a7;</a>
+                <a class="ss" href="#section-9">&#x00a7;</a>
               </div>
               <p>This loop builds the local path string</p>
 
@@ -1100,11 +1086,11 @@
         </li>
         
         
-        <li id="section-12">
+        <li id="section-10">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-12">&#x00a7;</a>
+                <a class="ss" href="#section-10">&#x00a7;</a>
               </div>
               <p>Calculates unit lengths and sum of lengths, alongside obtaining data to build a more accurate bounding box</p>
 
@@ -1115,11 +1101,11 @@
         </li>
         
         
-        <li id="section-13">
+        <li id="section-11">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-13">&#x00a7;</a>
+                <a class="ss" href="#section-11">&#x00a7;</a>
               </div>
               <p>Request a vector - used for reflection points</p>
 
@@ -1131,11 +1117,11 @@
         </li>
         
         
-        <li id="section-14">
+        <li id="section-12">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-14">&#x00a7;</a>
+                <a class="ss" href="#section-12">&#x00a7;</a>
               </div>
               <p>This loop calculates this.units array data</p>
 <ul>
@@ -1228,12 +1214,20 @@
                             <span class="hljs-keyword">else</span> {
 
                                 <span class="hljs-keyword">const</span> insertAt = i,
-                                    splice = [];
+                                    splice = <span class="hljs-title function_">requestArray</span>();
 
                                 <span class="hljs-keyword">let</span> px = sx,
-                                    py = sy;
+                                    py = sy,
+                                    c1x, c1y, c2x, c2y, x2, y2;
 
-                                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [c1x, c1y, c2x, c2y, x2, y2] <span class="hljs-keyword">of</span> curves) {
+                                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> k = <span class="hljs-number">0</span>, kz = curves.<span class="hljs-property">length</span>; k &lt; kz; k += <span class="hljs-number">6</span>) {
+
+                                    c1x = curves[k];
+                                    c1y = curves[k + <span class="hljs-number">1</span>];
+                                    c2x = curves[k + <span class="hljs-number">2</span>];
+                                    c2y = curves[k + <span class="hljs-number">3</span>];
+                                    x2 = curves[k + <span class="hljs-number">4</span>];
+                                    y2 = curves[k + <span class="hljs-number">5</span>];
 
                                     splice.<span class="hljs-title function_">push</span>([<span class="hljs-variable constant_">BEZIER</span>, px, py, c1x, c1y, c2x, c2y, x2, y2]);
 
@@ -1241,7 +1235,10 @@
                                     py = y2;
                                 }
                                 units.<span class="hljs-title function_">splice</span>(insertAt, <span class="hljs-number">1</span>, ...splice);
+
+                                <span class="hljs-title function_">releaseArray</span>(splice);
                             }
+                            <span class="hljs-title function_">releaseArray</span>(curves);
                         }
                         <span class="hljs-keyword">break</span>;
 
@@ -1262,7 +1259,8 @@
 
         <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>, iz = units.<span class="hljs-property">length</span>; i &lt; iz; i++) {
 
-            <span class="hljs-keyword">const</span> [spec, ...data] = units[i];
+            <span class="hljs-keyword">const</span> unit = units[i],
+                spec = unit[<span class="hljs-number">0</span>];
 
             <span class="hljs-keyword">let</span> localResults;
 
@@ -1272,7 +1270,7 @@
                 <span class="hljs-keyword">case</span> <span class="hljs-variable constant_">QUADRATIC</span> :
                 <span class="hljs-keyword">case</span> <span class="hljs-variable constant_">BEZIER</span> :
                 <span class="hljs-keyword">case</span> <span class="hljs-variable constant_">CLOSE</span> :
-                    localResults = <span class="hljs-title function_">getShapeUnitMetaData</span>(spec, precision, data);
+                    localResults = <span class="hljs-title function_">getShapeUnitMetaData</span>(spec, precision, unit);
                     unitLengths[i] = localResults.<span class="hljs-property">length</span>;
                     xPoints.<span class="hljs-title function_">push</span>(...localResults.<span class="hljs-property">xPoints</span>);
                     yPoints.<span class="hljs-title function_">push</span>(...localResults.<span class="hljs-property">yPoints</span>);
@@ -1298,17 +1296,67 @@
                 unitPartials[i] = mySum;
             }
         }
+
+        <span class="hljs-keyword">if</span> (myEntity) {
+
+            <span class="hljs-keyword">const</span> entityUnits = myEntity.<span class="hljs-property">units</span>,
+                entityUnitLengths = myEntity.<span class="hljs-property">unitLengths</span>,
+                entityUnitPartials = myEntity.<span class="hljs-property">unitPartials</span>,
+                entityUnitProgression = myEntity.<span class="hljs-property">unitProgression</span>,
+                entityUnitPositions = myEntity.<span class="hljs-property">unitPositions</span>;
+
+            entityUnits.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+            entityUnitLengths.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+            entityUnitPartials.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+            entityUnitProgression.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+            entityUnitPositions.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+
+            entityUnits.<span class="hljs-title function_">push</span>(...units);
+            entityUnitLengths.<span class="hljs-title function_">push</span>(...unitLengths);
+            entityUnitPartials.<span class="hljs-title function_">push</span>(...unitPartials);
+
+            <span class="hljs-keyword">let</span> lastLength = <span class="hljs-number">0</span>,
+                currentPartial,
+                lastPartial,
+                prog,
+                pos,
+                l, p,
+                j, jz;
+
+            <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>, iz = unitLengths.<span class="hljs-property">length</span>; i &lt; iz; i++) {
+
+                lastLength += unitLengths[i];
+                prog = progression[i];
+
+                <span class="hljs-keyword">if</span> (prog) {
+
+                    lastPartial = unitPartials[i];
+                    currentPartial = (i + <span class="hljs-number">1</span> &lt; unitPartials.<span class="hljs-property">length</span>) ? unitPartials[i + <span class="hljs-number">1</span>] - lastPartial : <span class="hljs-number">1</span> - lastPartial;
+
+                    pos = positions[i];
+
+                    <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>, jz = prog.<span class="hljs-property">length</span>; j &lt; jz; j++) {
+
+                        l = lastLength + prog[j];
+                        entityUnitProgression.<span class="hljs-title function_">push</span>(l);
+
+                        p = lastPartial + (pos[j] * currentPartial);
+                        entityUnitPositions.<span class="hljs-title function_">push</span>(p);
+                    }
+                }
+            }
+        }
     }
     result.<span class="hljs-property">length</span> = myLen;</pre></div></div>
             
         </li>
         
         
-        <li id="section-15">
+        <li id="section-13">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-15">&#x00a7;</a>
+                <a class="ss" href="#section-13">&#x00a7;</a>
               </div>
               <p>calculate bounding box dimensions</p>
 
@@ -1321,28 +1369,52 @@
     }
     <span class="hljs-keyword">else</span> {
 
-        result.<span class="hljs-property">maxX</span> = <span class="hljs-title function_">_max</span>(...xPoints);
-        result.<span class="hljs-property">maxY</span> = <span class="hljs-title function_">_max</span>(...yPoints);
-        result.<span class="hljs-property">minX</span> = <span class="hljs-title function_">_min</span>(...xPoints);
-        result.<span class="hljs-property">minY</span> = <span class="hljs-title function_">_min</span>(...yPoints);
+        <span class="hljs-keyword">let</span> minX = xPoints[<span class="hljs-number">0</span>],
+            maxX = xPoints[<span class="hljs-number">0</span>],
+            minY = yPoints[<span class="hljs-number">0</span>],
+            maxY = yPoints[<span class="hljs-number">0</span>],
+            x, y;
+
+        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>, iz = xPoints.<span class="hljs-property">length</span>; i &lt; iz; i++) {
+
+            x = xPoints[i];
+            y = yPoints[i];
+
+            <span class="hljs-keyword">if</span> (x &lt; minX) minX = x;
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (x &gt; maxX) maxX = x;
+
+            <span class="hljs-keyword">if</span> (y &lt; minY) minY = y;
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (y &gt; maxY) maxY = y;
+        }
+
+        result.<span class="hljs-property">minX</span> = minX;
+        result.<span class="hljs-property">maxX</span> = maxX;
+        result.<span class="hljs-property">minY</span> = minY;
+        result.<span class="hljs-property">maxY</span> = maxY;
     }
 
-    result.<span class="hljs-property">xRange</span>.<span class="hljs-title function_">push</span>(...xPoints);
-    result.<span class="hljs-property">yRange</span>.<span class="hljs-title function_">push</span>(...yPoints);
+    <span class="hljs-title function_">releaseArray</span>(...pointArrays);
+    <span class="hljs-title function_">releaseArray</span>(points, myData, xPoints, yPoints, pointArrays);
 
-    <span class="hljs-title function_">releaseArray</span>(points, myData, xPoints, yPoints);
+    <span class="hljs-keyword">return</span> {
+        <span class="hljs-attr">localPath</span>: result.<span class="hljs-property">localPath</span>,
+        <span class="hljs-attr">length</span>: result.<span class="hljs-property">length</span>,
+        <span class="hljs-attr">minX</span>: result.<span class="hljs-property">minX</span>,
+        <span class="hljs-attr">maxX</span>: result.<span class="hljs-property">maxX</span>,
+        <span class="hljs-attr">minY</span>: result.<span class="hljs-property">minY</span>,
+        <span class="hljs-attr">maxY</span>: result.<span class="hljs-property">maxY</span>,
+    };
 
-    <span class="hljs-keyword">return</span> result;
 };</pre></div></div>
             
         </li>
         
         
-        <li id="section-16">
+        <li id="section-14">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-16">&#x00a7;</a>
+                <a class="ss" href="#section-14">&#x00a7;</a>
               </div>
               <h4 id="locally-defined-vector">Locally defined Vector</h4>
 <ul>
@@ -1377,11 +1449,11 @@
         </li>
         
         
-        <li id="section-17">
+        <li id="section-15">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-17">&#x00a7;</a>
+                <a class="ss" href="#section-15">&#x00a7;</a>
               </div>
               <h4 id="helper-functions">Helper functions</h4>
 
@@ -1390,34 +1462,36 @@
         </li>
         
         
-        <li id="section-18">
+        <li id="section-16">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-18">&#x00a7;</a>
+                <a class="ss" href="#section-16">&#x00a7;</a>
               </div>
               <p><code>getShapeUnitMetaData</code></p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> getShapeUnitMetaData = <span class="hljs-keyword">function</span> (<span class="hljs-params">species, precision, args</span>) {
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> getShapeUnitMetaData = <span class="hljs-keyword">function</span> (<span class="hljs-params">species, precision, unit</span>) {
 
-    <span class="hljs-keyword">let</span> xPts = [],
-        yPts = [],
-        len = <span class="hljs-number">0</span>,
+    <span class="hljs-keyword">const</span> xPts = [],
+        yPts = [];
+
+    <span class="hljs-keyword">let</span> len = <span class="hljs-number">0</span>,
         w, h;
 
     <span class="hljs-keyword">const</span> progression = [],
-        positions = [];</pre></div></div>
+        positions = [],
+        res = { <span class="hljs-attr">x</span>: <span class="hljs-number">0</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">0</span> };</pre></div></div>
             
         </li>
         
         
-        <li id="section-19">
+        <li id="section-17">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-19">&#x00a7;</a>
+                <a class="ss" href="#section-17">&#x00a7;</a>
               </div>
               <p>We want to separate out linear species before going into the while loop</p>
 <ul>
@@ -1428,15 +1502,18 @@
             
             <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">if</span> (species === <span class="hljs-variable constant_">LINEAR</span> || species === <span class="hljs-variable constant_">CLOSE</span>) {
 
-        <span class="hljs-keyword">const</span> [sx, sy, ex, ey] = args;
+        <span class="hljs-keyword">const</span> sx = unit[<span class="hljs-number">1</span>],
+            sy = unit[<span class="hljs-number">2</span>],
+            ex = unit[<span class="hljs-number">3</span>],
+            ey = unit[<span class="hljs-number">4</span>];
 
         w = ex - sx;
         h = ey - sy;
 
         len = <span class="hljs-title function_">_sqrt</span>((w * w) + (h * h));
 
-        xPts = xPts.<span class="hljs-title function_">concat</span>([sx, ex]);
-        yPts = yPts.<span class="hljs-title function_">concat</span>([sy, ey]);
+        xPts.<span class="hljs-title function_">push</span>(sx, ex);
+        yPts.<span class="hljs-title function_">push</span>(sy, ey);
     }
     <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (species === <span class="hljs-variable constant_">BEZIER</span> || (species === <span class="hljs-variable constant_">QUADRATIC</span>)) {
 
@@ -1445,7 +1522,7 @@
         <span class="hljs-keyword">let</span> flag = <span class="hljs-literal">false</span>,
             step = <span class="hljs-number">0.25</span>,
             newLength = <span class="hljs-number">0</span>,
-            oldX, oldY, x, y, t, res;
+            oldX, oldY, x, y, t;
 
         <span class="hljs-keyword">while</span> (!flag) {
 
@@ -1455,7 +1532,7 @@
             progression.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
             positions.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
 
-            res = getXY[func](<span class="hljs-number">0</span>, ...args);
+            getXY[func](res, <span class="hljs-number">0</span>, unit);
             oldX = res.<span class="hljs-property">x</span>;
             oldY = res.<span class="hljs-property">y</span>;
             xPts.<span class="hljs-title function_">push</span>(oldX);
@@ -1463,7 +1540,7 @@
 
             <span class="hljs-keyword">for</span> (t = step; t &lt;= <span class="hljs-number">1</span>; t += step) {
 
-                res = getXY[func](t, ...args);
+                getXY[func](res, t, unit);
                 ({x, y} = res)
 
                 xPts.<span class="hljs-title function_">push</span>(x);
@@ -1483,11 +1560,11 @@
         </li>
         
         
-        <li id="section-20">
+        <li id="section-18">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-20">&#x00a7;</a>
+                <a class="ss" href="#section-18">&#x00a7;</a>
               </div>
               <p>Stop the while loop if we’re getting close to the true length of the curve</p>
 
@@ -1502,11 +1579,11 @@
         </li>
         
         
-        <li id="section-21">
+        <li id="section-19">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-21">&#x00a7;</a>
+                <a class="ss" href="#section-19">&#x00a7;</a>
               </div>
               <p>Stop the while loop after checking a maximum of 129 points along the curve</p>
 
@@ -1528,11 +1605,11 @@
         </li>
         
         
-        <li id="section-22">
+        <li id="section-20">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-22">&#x00a7;</a>
+                <a class="ss" href="#section-20">&#x00a7;</a>
               </div>
               <p><code>getXY</code></p>
 
@@ -1540,51 +1617,75 @@
             
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> getXY = {
 
-    [<span class="hljs-variable constant_">GET_BEZIER</span>]: <span class="hljs-keyword">function</span> (<span class="hljs-params">t, sx, sy, cp1x, cp1y, cp2x, cp2y, ex, ey</span>) {
+    [<span class="hljs-variable constant_">GET_BEZIER</span>]: <span class="hljs-keyword">function</span> (<span class="hljs-params">res, t, unit</span>) {
 
-        <span class="hljs-keyword">const</span> T = <span class="hljs-number">1</span> - t;
+        <span class="hljs-keyword">const</span> T = <span class="hljs-number">1</span> - t,
+            sx = unit[<span class="hljs-number">1</span>],
+            sy = unit[<span class="hljs-number">2</span>],
+            cp1x = unit[<span class="hljs-number">3</span>],
+            cp1y = unit[<span class="hljs-number">4</span>],
+            cp2x = unit[<span class="hljs-number">5</span>],
+            cp2y = unit[<span class="hljs-number">6</span>],
+            ex = unit[<span class="hljs-number">7</span>],
+            ey = unit[<span class="hljs-number">8</span>];
 
-        <span class="hljs-keyword">return</span> {
-            <span class="hljs-attr">x</span>: (<span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">3</span>) * sx) + (<span class="hljs-number">3</span> * t * <span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">2</span>) * cp1x) + (<span class="hljs-number">3</span> * t * t * T * cp2x) + (t * t * t * ex),
-            <span class="hljs-attr">y</span>: (<span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">3</span>) * sy) + (<span class="hljs-number">3</span> * t * <span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">2</span>) * cp1y) + (<span class="hljs-number">3</span> * t * t * T * cp2y) + (t * t * t * ey)
-        };
+        res.<span class="hljs-property">x</span> = (<span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">3</span>) * sx) + (<span class="hljs-number">3</span> * t * <span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">2</span>) * cp1x) + (<span class="hljs-number">3</span> * t * t * T * cp2x) + (t * t * t * ex);
+        res.<span class="hljs-property">y</span> = (<span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">3</span>) * sy) + (<span class="hljs-number">3</span> * t * <span class="hljs-title function_">_pow</span>(T, <span class="hljs-number">2</span>) * cp1y) + (<span class="hljs-number">3</span> * t * t * T * cp2y) + (t * t * t * ey);
     },
 
-    [<span class="hljs-variable constant_">GET_QUADRATIC</span>]: <span class="hljs-keyword">function</span> (<span class="hljs-params">t, sx, sy, cp1x, cp1y, ex, ey</span>) {
+    [<span class="hljs-variable constant_">GET_QUADRATIC</span>]: <span class="hljs-keyword">function</span> (<span class="hljs-params">res, t, unit</span>) {
 
-        <span class="hljs-keyword">const</span> T = <span class="hljs-number">1</span> - t;
+        <span class="hljs-keyword">const</span> T = <span class="hljs-number">1</span> - t,
+            sx = unit[<span class="hljs-number">1</span>],
+            sy = unit[<span class="hljs-number">2</span>],
+            cp1x = unit[<span class="hljs-number">3</span>],
+            cp1y = unit[<span class="hljs-number">4</span>],
+            ex = unit[<span class="hljs-number">5</span>],
+            ey = unit[<span class="hljs-number">6</span>];
 
-        <span class="hljs-keyword">return</span> {
-            <span class="hljs-attr">x</span>: T * T * sx + <span class="hljs-number">2</span> * T * t * cp1x + t * t * ex,
-            <span class="hljs-attr">y</span>: T * T * sy + <span class="hljs-number">2</span> * T * t * cp1y + t * t * ey
-        };
+        res.<span class="hljs-property">x</span> = T * T * sx + <span class="hljs-number">2</span> * T * t * cp1x + t * t * ex;
+        res.<span class="hljs-property">y</span> = T * T * sy + <span class="hljs-number">2</span> * T * t * cp1y + t * t * ey;
     },
 };</pre></div></div>
             
         </li>
         
         
-        <li id="section-23">
+        <li id="section-21">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-23">&#x00a7;</a>
+                <a class="ss" href="#section-21">&#x00a7;</a>
               </div>
               <p>Convert an SVG arc (endpoint param) into an array of cubic Beziers.
 Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> arcToCubicBeziers = <span class="hljs-keyword">function</span> (<span class="hljs-params">x1, y1, rx, ry, phi, fa, fs, x2, y2</span>) {</pre></div></div>
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> arcToCubicBeziersAngle = <span class="hljs-keyword">function</span> (<span class="hljs-params">u, v</span>) {
+
+    <span class="hljs-keyword">const</span> dot = u.<span class="hljs-property">x</span> * v.<span class="hljs-property">x</span> + u.<span class="hljs-property">y</span> * v.<span class="hljs-property">y</span>,
+        mag = <span class="hljs-title function_">_sqrt</span>((u.<span class="hljs-property">x</span> * u.<span class="hljs-property">x</span> + u.<span class="hljs-property">y</span> * u.<span class="hljs-property">y</span>) * (v.<span class="hljs-property">x</span> * v.<span class="hljs-property">x</span> + v.<span class="hljs-property">y</span> * v.<span class="hljs-property">y</span>));
+
+    <span class="hljs-keyword">if</span> (mag === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+
+    <span class="hljs-keyword">let</span> ang = <span class="hljs-title function_">_acos</span>(<span class="hljs-title function_">_min</span>(<span class="hljs-number">1</span>, <span class="hljs-title function_">_max</span>(-<span class="hljs-number">1</span>, dot / mag)));
+
+    <span class="hljs-keyword">if</span> (u.<span class="hljs-property">x</span> * v.<span class="hljs-property">y</span> - u.<span class="hljs-property">y</span> * v.<span class="hljs-property">x</span> &lt; <span class="hljs-number">0</span>) ang = -ang;
+
+    <span class="hljs-keyword">return</span> ang;
+};
+
+<span class="hljs-keyword">const</span> arcToCubicBeziers = <span class="hljs-keyword">function</span> (<span class="hljs-params">x1, y1, rx, ry, phi, fa, fs, x2, y2</span>) {</pre></div></div>
             
         </li>
         
         
-        <li id="section-24">
+        <li id="section-22">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-24">&#x00a7;</a>
+                <a class="ss" href="#section-22">&#x00a7;</a>
               </div>
               <p>Based on SVG 1.1 spec F.6.5</p>
 
@@ -1597,11 +1698,11 @@ Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
         </li>
         
         
-        <li id="section-25">
+        <li id="section-23">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-25">&#x00a7;</a>
+                <a class="ss" href="#section-23">&#x00a7;</a>
               </div>
               <p>Step 1: compute (x1’, y1’)</p>
 
@@ -1620,11 +1721,11 @@ Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
         </li>
         
         
-        <li id="section-26">
+        <li id="section-24">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-26">&#x00a7;</a>
+                <a class="ss" href="#section-24">&#x00a7;</a>
               </div>
               <p>Correct radii</p>
 
@@ -1642,11 +1743,11 @@ Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
         </li>
         
         
-        <li id="section-27">
+        <li id="section-25">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-27">&#x00a7;</a>
+                <a class="ss" href="#section-25">&#x00a7;</a>
               </div>
               <p>Step 2: compute center (cx’, cy’)</p>
 
@@ -1667,54 +1768,27 @@ Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
         </li>
         
         
-        <li id="section-28">
+        <li id="section-26">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-28">&#x00a7;</a>
+                <a class="ss" href="#section-26">&#x00a7;</a>
               </div>
               <p>Step 3: center (cx, cy)</p>
 
             </div>
             
             <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">const</span> cx = cos * cxp - sin * cyp + (x1 + x2) / <span class="hljs-number">2</span>,
-        cy = sin * cxp + cos * cyp + (y1 + y2) / <span class="hljs-number">2</span>;</pre></div></div>
-            
-        </li>
-        
-        
-        <li id="section-29">
-            <div class="annotation">
-              
-              <div class="sswrap ">
-                <a class="ss" href="#section-29">&#x00a7;</a>
-              </div>
-              <p>Angles</p>
-
-            </div>
-            
-            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">const</span> angle = <span class="hljs-keyword">function</span> (<span class="hljs-params">u, v</span>) {
-
-        <span class="hljs-keyword">const</span> dot = u.<span class="hljs-property">x</span> * v.<span class="hljs-property">x</span> + u.<span class="hljs-property">y</span> * v.<span class="hljs-property">y</span>,
-            mag = <span class="hljs-title function_">_sqrt</span>((u.<span class="hljs-property">x</span> * u.<span class="hljs-property">x</span> + u.<span class="hljs-property">y</span> * u.<span class="hljs-property">y</span>) * (v.<span class="hljs-property">x</span> * v.<span class="hljs-property">x</span> + v.<span class="hljs-property">y</span> * v.<span class="hljs-property">y</span>));
-
-        <span class="hljs-keyword">if</span> (mag === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
-
-        <span class="hljs-keyword">let</span> ang = <span class="hljs-title function_">_acos</span>(<span class="hljs-title function_">_min</span>(<span class="hljs-number">1</span>, <span class="hljs-title function_">_max</span>(-<span class="hljs-number">1</span>, dot / mag)));
-
-        <span class="hljs-keyword">if</span> (u.<span class="hljs-property">x</span> * v.<span class="hljs-property">y</span> - u.<span class="hljs-property">y</span> * v.<span class="hljs-property">x</span> &lt; <span class="hljs-number">0</span>) ang = -ang;
-
-        <span class="hljs-keyword">return</span> ang;
-    };
+        cy = sin * cxp + cos * cyp + (y1 + y2) / <span class="hljs-number">2</span>;
 
     <span class="hljs-keyword">const</span> ux = (x1p - cxp) / rxs,
         uy = (y1p - cyp) / rys,
         vx = (-x1p - cxp) / rxs,
         vy = (-y1p - cyp) / rys;
 
-    <span class="hljs-keyword">const</span> theta1 = <span class="hljs-title function_">angle</span>({<span class="hljs-attr">x</span>:<span class="hljs-number">1</span>, <span class="hljs-attr">y</span>:<span class="hljs-number">0</span>}, {<span class="hljs-attr">x</span>:ux, <span class="hljs-attr">y</span>:uy});
+    <span class="hljs-keyword">const</span> theta1 = <span class="hljs-title function_">arcToCubicBeziersAngle</span>({<span class="hljs-attr">x</span>:<span class="hljs-number">1</span>, <span class="hljs-attr">y</span>:<span class="hljs-number">0</span>}, {<span class="hljs-attr">x</span>:ux, <span class="hljs-attr">y</span>:uy});
 
-    <span class="hljs-keyword">let</span> dtheta = <span class="hljs-title function_">angle</span>({<span class="hljs-attr">x</span>:ux, <span class="hljs-attr">y</span>:uy}, {<span class="hljs-attr">x</span>:vx, <span class="hljs-attr">y</span>:vy});
+    <span class="hljs-keyword">let</span> dtheta = <span class="hljs-title function_">arcToCubicBeziersAngle</span>({<span class="hljs-attr">x</span>:ux, <span class="hljs-attr">y</span>:uy}, {<span class="hljs-attr">x</span>:vx, <span class="hljs-attr">y</span>:vy});
 
     <span class="hljs-keyword">if</span> (!fs &amp;&amp; dtheta &gt; <span class="hljs-number">0</span>) dtheta -= _piDouble;
     <span class="hljs-keyword">if</span> (fs &amp;&amp; dtheta &lt; <span class="hljs-number">0</span>) dtheta += _piDouble;</pre></div></div>
@@ -1722,11 +1796,11 @@ Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
         </li>
         
         
-        <li id="section-30">
+        <li id="section-27">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-30">&#x00a7;</a>
+                <a class="ss" href="#section-27">&#x00a7;</a>
               </div>
               <p>Split into segments of &lt;= 90°</p>
 
@@ -1736,7 +1810,7 @@ Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
         delta = dtheta / segs,
         t = (<span class="hljs-number">4</span> / <span class="hljs-number">3</span>) * <span class="hljs-title function_">_tan</span>(delta / <span class="hljs-number">4</span>);
 
-    <span class="hljs-keyword">const</span> beziers = [];
+    <span class="hljs-keyword">const</span> beziers = <span class="hljs-title function_">requestArray</span>();
 
     <span class="hljs-keyword">let</span> i, th1, th2,
         cosTh1, sinTh1, cosTh2, sinTh2,
@@ -1769,7 +1843,7 @@ Returns array of [cp1x, cp1y, cp2x, cp2y, x, y] segments.</p>
         cp2x = _x2 - t * _dx2;
         cp2y = _y2 - t * _dy2;
 
-        beziers.<span class="hljs-title function_">push</span>([cp1x, cp1y, cp2x, cp2y, _x2, _y2]);
+        beziers.<span class="hljs-title function_">push</span>(cp1x, cp1y, cp2x, cp2y, _x2, _y2);
     }
     <span class="hljs-keyword">return</span> beziers;
 };</pre></div></div>

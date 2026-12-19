@@ -342,14 +342,14 @@ P.getDot = function (item = Ωempty) {
 
     if (_isArray(item)) {
 
-        x = item[0],
-        y = item[1],
+        x = item[0];
+        y = item[1];
         z = item[2];
     }
     else {
 
-        x = item.x,
-        y = item.y,
+        x = item.x;
+        y = item.y;
         z = item.z;
     }
 
@@ -370,14 +370,14 @@ P.vectorAddScaled = function (item, scalar = 1) {
 
     if (_isArray(item)) {
 
-        x = item[0],
-        y = item[1],
+        x = item[0];
+        y = item[1];
         z = item[2];
     }
     else {
 
-        x = item.x,
-        y = item.y,
+        x = item.x;
+        y = item.y;
         z = item.z;
     }
 
