@@ -604,7 +604,7 @@
             
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { constructors } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../core/library.js&#x27;</span>;
 
-<span class="hljs-keyword">import</span> { doCreate, isa_number, isa_obj, xt, xta, Ωempty } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/utilities.js&#x27;</span>;</pre></div></div>
+<span class="hljs-keyword">import</span> { doCreate, isa_obj, xt, xta, Ωempty } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/utilities.js&#x27;</span>;</pre></div></div>
             
         </li>
         
@@ -619,7 +619,7 @@
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { _atan2, _cos, _isArray, _sin, _sqrt, <span class="hljs-variable constant_">T_VECTOR</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/shared-vars.js&#x27;</span>;</pre></div></div>
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { _atan2, _cos, _isArray, _isFinite, _sin, _sqrt, <span class="hljs-variable constant_">T_VECTOR</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/shared-vars.js&#x27;</span>;</pre></div></div>
             
         </li>
         
@@ -753,32 +753,29 @@ P.<span class="hljs-property">getXYZCoordinate</span> = <span class="hljs-keywor
             
             <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">setX</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">x</span>) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">xt</span>(x) &amp;&amp; <span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
 P.<span class="hljs-property">setY</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">y</span>) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">xt</span>(y) &amp;&amp; <span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
 P.<span class="hljs-property">setZ</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">z</span>) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">xt</span>(z) &amp;&amp; <span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> = z;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> = z;
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
 P.<span class="hljs-property">setXY</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">x, y</span>) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">xta</span>(x, y) &amp;&amp; <span class="hljs-title function_">isa_number</span>(x) &amp;&amp; <span class="hljs-title function_">isa_number</span>(y)) {
-
-        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
-        <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
-    }
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };</pre></div></div>
@@ -813,15 +810,17 @@ P.<span class="hljs-property">setXY</span> = <span class="hljs-keyword">function
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
-P.<span class="hljs-property">setFromArray</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">args</span>) {
+P.<span class="hljs-property">setFromArray</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(args)) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item) &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item[<span class="hljs-number">0</span>])) {
 
-        <span class="hljs-keyword">const</span> [x, y, z] = args;
+        <span class="hljs-keyword">const</span> x = item[<span class="hljs-number">0</span>],
+            y = item[<span class="hljs-number">1</span>],
+            z = item[<span class="hljs-number">2</span>];
 
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> = z;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> = z;
     }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
@@ -829,13 +828,15 @@ P.<span class="hljs-property">setFromArray</span> = <span class="hljs-keyword">f
 
 P.<span class="hljs-property">setFromVector</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_obj</span>(item)) {
+    <span class="hljs-keyword">if</span> (item &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item.<span class="hljs-property">x</span>)) {
 
-        <span class="hljs-keyword">const</span> {x, y, z} = item;
+        <span class="hljs-keyword">const</span> x = item.<span class="hljs-property">x</span>,
+            y = item.<span class="hljs-property">y</span>,
+            z = item.<span class="hljs-property">z</span>;
 
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> = z;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> = z;
     }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
@@ -889,26 +890,36 @@ P.<span class="hljs-property">setFromVector</span> = <span class="hljs-keyword">
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">vectorAdd</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item = Ωempty</span>) {
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">vectorAdd</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
     <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item)) <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">vectorAddArray</span>(item);
 
-    <span class="hljs-keyword">const</span> {x, y, z} = item;
+    <span class="hljs-keyword">if</span> (item &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item.<span class="hljs-property">x</span>)) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> += x;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> += y;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> += z;
+        <span class="hljs-keyword">const</span> x = item.<span class="hljs-property">x</span>,
+            y = item.<span class="hljs-property">y</span>,
+            z = item.<span class="hljs-property">z</span>;
+
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> += x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> += y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> += z;
+    }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
-P.<span class="hljs-property">vectorAddArray</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item = []</span>) {
+P.<span class="hljs-property">vectorAddArray</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
-    <span class="hljs-keyword">const</span> [x, y, z] = item;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item) &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item[<span class="hljs-number">0</span>])) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> += x;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> += y;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> += z;
+        <span class="hljs-keyword">const</span> x = item[<span class="hljs-number">0</span>],
+            y = item[<span class="hljs-number">1</span>],
+            z = item[<span class="hljs-number">2</span>];
+
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> += x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> += y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> += z;
+    }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };</pre></div></div>
@@ -926,26 +937,36 @@ P.<span class="hljs-property">vectorAddArray</span> = <span class="hljs-keyword"
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">vectorSubtract</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item = Ωempty</span>) {
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">vectorSubtract</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
     <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item)) <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">vectorSubtractArray</span>(item);
 
-    <span class="hljs-keyword">const</span> {x, y, z} = item;
+    <span class="hljs-keyword">if</span> (item &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item.<span class="hljs-property">x</span>)) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> -= x;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> -= y;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> -= z;
+        <span class="hljs-keyword">const</span> x = item.<span class="hljs-property">x</span>,
+            y = item.<span class="hljs-property">y</span>,
+            z = item.<span class="hljs-property">z</span>;
+
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> -= x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> -= y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> -= z;
+    }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
 P.<span class="hljs-property">vectorSubtractArray</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
-    <span class="hljs-keyword">const</span> [x, y, z] = item;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item) &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item[<span class="hljs-number">0</span>])) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> -= x;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> -= y;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> -= z;
+        <span class="hljs-keyword">const</span> x = item[<span class="hljs-number">0</span>],
+            y = item[<span class="hljs-number">1</span>],
+            z = item[<span class="hljs-number">2</span>];
+
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> -= x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> -= y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> -= z;
+    }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };</pre></div></div>
@@ -965,35 +986,46 @@ P.<span class="hljs-property">vectorSubtractArray</span> = <span class="hljs-key
             
             <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">scalarMultiply</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
-    <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">isa_number</span>(item)) item = <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(item)) {
 
-    <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> *= item;
-    <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> *= item;
-    <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> *= item;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> *= item;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> *= item;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> *= item;
+    }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
-P.<span class="hljs-property">vectorMultiply</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item = Ωempty</span>) {
+P.<span class="hljs-property">vectorMultiply</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
     <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item)) <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">vectorMultiplyArray</span>(item);
 
-    <span class="hljs-keyword">const</span> {x, y, z} = item;
+    <span class="hljs-keyword">if</span> (item &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item.<span class="hljs-property">x</span>)) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> *= x;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> *= y;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> *= z;
+        <span class="hljs-keyword">const</span> x = item.<span class="hljs-property">x</span>,
+            y = item.<span class="hljs-property">y</span>,
+            z = item.<span class="hljs-property">z</span>;
+
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> *= x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> *= y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> *= z;
+    }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };
 
 P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
-    <span class="hljs-keyword">const</span> [x, y, z] = item;
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item) &amp;&amp; <span class="hljs-title function_">_isFinite</span>(item[<span class="hljs-number">0</span>])) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> *= x;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> *= y;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> *= z;
+        <span class="hljs-keyword">const</span> x = item[<span class="hljs-number">0</span>],
+            y = item[<span class="hljs-number">1</span>],
+            z = item[<span class="hljs-number">2</span>];
+
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> *= x;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> *= y;
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> *= z;
+    }
 
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
 };</pre></div></div>
@@ -1013,7 +1045,7 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
             
             <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">scalarDivide</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item</span>) {
 
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(item) &amp;&amp; item) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isFinite</span>(item) &amp;&amp; item !== <span class="hljs-number">0</span>) {
 
         <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> /= item;
         <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> /= item;
@@ -1038,7 +1070,19 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
             
             <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">getMagnitude</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
 
-    <span class="hljs-keyword">return</span> <span class="hljs-title function_">_sqrt</span>((<span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> * <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span>) + (<span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> * <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span>) + (<span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> * <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span>));
+    <span class="hljs-keyword">const</span> x = <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span>,
+        y = <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span>,
+        z = <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span>;
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">_sqrt</span>((x * x) + (y * y) + (z * z));
+};
+
+P.<span class="hljs-property">getXYMagnitude</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+
+    <span class="hljs-keyword">const</span> x = <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span>,
+        y = <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span>;
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">_sqrt</span>((x * x) + (y * y));
 };</pre></div></div>
             
         </li>
@@ -1054,14 +1098,14 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">rotate</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">angle</span>) {
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">rotateXY</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">angle</span>) {
 
-    <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">isa_number</span>(angle)) angle = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">_isFinite</span>(angle)) angle = <span class="hljs-number">0</span>;
 
     <span class="hljs-keyword">let</span> arg = <span class="hljs-title function_">_atan2</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span>);
     arg += (angle * <span class="hljs-number">0.01745329251</span>);
 
-    <span class="hljs-keyword">const</span> mag = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">getMagnitude</span>();
+    <span class="hljs-keyword">const</span> mag = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">getXYMagnitude</span>();
 
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = mag * <span class="hljs-title function_">_cos</span>(arg);
     <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = mag * <span class="hljs-title function_">_sin</span>(arg);
@@ -1077,6 +1121,21 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
               
               <div class="sswrap ">
                 <a class="ss" href="#section-21">&#x00a7;</a>
+              </div>
+              <p>Legacy alias</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">rotate</span> = P.<span class="hljs-property">rotateXY</span>;</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-22">
+            <div class="annotation">
+              
+              <div class="sswrap ">
+                <a class="ss" href="#section-22">&#x00a7;</a>
               </div>
               <p>Change the numerical sign of all Vector attributes</p>
 
@@ -1094,11 +1153,11 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
         </li>
         
         
-        <li id="section-22">
+        <li id="section-23">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-22">&#x00a7;</a>
+                <a class="ss" href="#section-23">&#x00a7;</a>
               </div>
               <p>Normalize the Vector</p>
 
@@ -1109,42 +1168,13 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
     <span class="hljs-keyword">const</span> val = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">getMagnitude</span>();
 
     <span class="hljs-keyword">if</span> (val &gt; <span class="hljs-number">0</span>) {
+
         <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> /= val;
         <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> /= val;
         <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> /= val;
     }
+
     <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
-};</pre></div></div>
-            
-        </li>
-        
-        
-        <li id="section-23">
-            <div class="annotation">
-              
-              <div class="sswrap ">
-                <a class="ss" href="#section-23">&#x00a7;</a>
-              </div>
-              <p>Dot product with Vector or [x,y,z]</p>
-
-            </div>
-            
-            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">getDot</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item = Ωempty</span>) {
-
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item)) {
-
-        <span class="hljs-keyword">const</span> [x, y, z] = item;
-
-        <span class="hljs-keyword">return</span> (<span class="hljs-title function_">isa_number</span>(x) ? x : <span class="hljs-number">0</span>) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span>
-            + (<span class="hljs-title function_">isa_number</span>(y) ? y : <span class="hljs-number">0</span>) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span>
-            + (<span class="hljs-title function_">isa_number</span>(z) ? z : <span class="hljs-number">0</span>) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span>;
-    }
-
-    <span class="hljs-keyword">const</span> { x, y, z } = item;
-
-    <span class="hljs-keyword">return</span> (<span class="hljs-title function_">isa_number</span>(x) ? x : <span class="hljs-number">0</span>) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span>
-        + (<span class="hljs-title function_">isa_number</span>(y) ? y : <span class="hljs-number">0</span>) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span>
-        + (<span class="hljs-title function_">isa_number</span>(z) ? z : <span class="hljs-number">0</span>) * <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span>;
 };</pre></div></div>
             
         </li>
@@ -1156,11 +1186,33 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
               <div class="sswrap ">
                 <a class="ss" href="#section-24">&#x00a7;</a>
               </div>
-              <p>(Optional alias)</p>
+              <p>Dot product with Vector or [x,y,z]</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">dot</span> = P.<span class="hljs-property">getDot</span>;</pre></div></div>
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">getDot</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item = Ωempty</span>) {
+
+    <span class="hljs-keyword">let</span> x, y, z;
+
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item)) {
+
+        x = item[<span class="hljs-number">0</span>];
+        y = item[<span class="hljs-number">1</span>];
+        z = item[<span class="hljs-number">2</span>];
+    }
+    <span class="hljs-keyword">else</span> {
+
+        x = item.<span class="hljs-property">x</span>;
+        y = item.<span class="hljs-property">y</span>;
+        z = item.<span class="hljs-property">z</span>;
+    }
+
+    <span class="hljs-keyword">if</span>(!<span class="hljs-title function_">_isFinite</span>(x)) x = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span>(!<span class="hljs-title function_">_isFinite</span>(y)) y = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span>(!<span class="hljs-title function_">_isFinite</span>(z)) z = <span class="hljs-number">0</span>;
+
+    <span class="hljs-keyword">return</span> (x * <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span>) + (y * <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span>) + (z * <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span>);
+};</pre></div></div>
             
         </li>
         
@@ -1171,31 +1223,11 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
               <div class="sswrap ">
                 <a class="ss" href="#section-25">&#x00a7;</a>
               </div>
-              <p>this += scalar * other</p>
+              <p>Legacy alias</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">vectorAddScaled</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">other = Ωempty, scalar = <span class="hljs-number">1</span></span>) {
-
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(other)) {
-
-        <span class="hljs-keyword">const</span> [x, y, z] = other;
-
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> += scalar * x;
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> += scalar * y;
-        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> += scalar * z;
-
-        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
-    }
-
-    <span class="hljs-keyword">const</span> { x, y, z } = other;
-
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(x)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> += scalar * x;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(y)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> += scalar * y;
-    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isa_number</span>(z)) <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> += scalar * z;
-
-    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
-};</pre></div></div>
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">dot</span> = P.<span class="hljs-property">getDot</span>;</pre></div></div>
             
         </li>
         
@@ -1205,6 +1237,47 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
               
               <div class="sswrap ">
                 <a class="ss" href="#section-26">&#x00a7;</a>
+              </div>
+              <p>this += scalar * item</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">vectorAddScaled</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params">item, scalar = <span class="hljs-number">1</span></span>) {
+
+    <span class="hljs-keyword">let</span> x, y, z;
+
+    <span class="hljs-keyword">if</span> (<span class="hljs-title function_">_isArray</span>(item)) {
+
+        x = item[<span class="hljs-number">0</span>];
+        y = item[<span class="hljs-number">1</span>];
+        z = item[<span class="hljs-number">2</span>];
+    }
+    <span class="hljs-keyword">else</span> {
+
+        x = item.<span class="hljs-property">x</span>;
+        y = item.<span class="hljs-property">y</span>;
+        z = item.<span class="hljs-property">z</span>;
+    }
+
+    <span class="hljs-keyword">if</span>(!<span class="hljs-title function_">_isFinite</span>(x)) x = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span>(!<span class="hljs-title function_">_isFinite</span>(y)) y = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span>(!<span class="hljs-title function_">_isFinite</span>(z)) z = <span class="hljs-number">0</span>;
+
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> += (scalar * x);
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> += (scalar * y);
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">z</span> += (scalar * z);
+
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
+};</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-27">
+            <div class="annotation">
+              
+              <div class="sswrap ">
+                <a class="ss" href="#section-27">&#x00a7;</a>
               </div>
               <h4 id="vector-pool">Vector pool</h4>
 <p>An attempt to reuse vectors rather than constantly creating and deleting them</p>
@@ -1216,11 +1289,11 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
         </li>
         
         
-        <li id="section-27">
+        <li id="section-28">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-27">&#x00a7;</a>
+                <a class="ss" href="#section-28">&#x00a7;</a>
               </div>
               <p><code>exported function</code> - retrieve a Vector from the vector pool</p>
 
@@ -1240,11 +1313,11 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
         </li>
         
         
-        <li id="section-28">
+        <li id="section-29">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-28">&#x00a7;</a>
+                <a class="ss" href="#section-29">&#x00a7;</a>
               </div>
               <p><code>exported function</code> - return a Vector to the vector pool. Failing to return Vectors to the pool may lead to more inefficient code and possible memory leaks.</p>
 
@@ -1261,11 +1334,11 @@ P.<span class="hljs-property">vectorMultiplyArray</span> = <span class="hljs-key
         </li>
         
         
-        <li id="section-29">
+        <li id="section-30">
             <div class="annotation">
               
               <div class="sswrap ">
-                <a class="ss" href="#section-29">&#x00a7;</a>
+                <a class="ss" href="#section-30">&#x00a7;</a>
               </div>
               <h4 id="factory">Factory</h4>
 

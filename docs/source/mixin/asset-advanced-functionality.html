@@ -621,7 +621,7 @@
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { _floor, _now, _2D, <span class="hljs-variable constant_">CANVAS</span>, <span class="hljs-title class_">PC100</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/shared-vars.js&#x27;</span>;</pre></div></div>
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { _floor, _2D, <span class="hljs-variable constant_">CANVAS</span>, <span class="hljs-title class_">PC100</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/shared-vars.js&#x27;</span>;</pre></div></div>
             
         </li>
         
@@ -675,14 +675,11 @@
               <div class="sswrap ">
                 <a class="ss" href="#section-7">&#x00a7;</a>
               </div>
-              <p><strong>choke</strong> - used to limit the number of times the assets that use this mixin repaint their display canvases.</p>
-<ul>
-<li>For example, the <code>asset-management/reaction-diffusion-asset.js</code> asset may run multiple iterations of its calculations in batches; we need to make sure the canvas repainting functionality does not trigger after each separate iteration.</li>
-</ul>
+              <p><strong>generateVisualOutput</strong> - when set to false, suppresses the generation of visual output</p>
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>        <span class="hljs-attr">choke</span>: <span class="hljs-number">15</span>,</pre></div></div>
+            <div class="content"><div class='highlight'><pre>        <span class="hljs-attr">generateVisualOutput</span>: <span class="hljs-literal">true</span>,</pre></div></div>
             
         </li>
         
@@ -964,14 +961,7 @@
             <div class="content"><div class='highlight'><pre>        <span class="hljs-variable language_">this</span>.<span class="hljs-property">gradient</span> = <span class="hljs-title function_">makeGradient</span>({
             <span class="hljs-attr">name</span>: <span class="hljs-string">`<span class="hljs-subst">${name}</span>-gradient`</span>,
             <span class="hljs-attr">endX</span>: <span class="hljs-title class_">PC100</span>,
-            <span class="hljs-attr">delta</span>: {
-                <span class="hljs-attr">paletteStart</span>: <span class="hljs-number">0</span>,
-                <span class="hljs-attr">paletteEnd</span>: <span class="hljs-number">0</span>,
-            },
-            <span class="hljs-attr">cyclePalette</span>: <span class="hljs-literal">false</span>,
         });
-
-        <span class="hljs-variable language_">this</span>.<span class="hljs-property">gradientLastUpdated</span> = <span class="hljs-number">0</span>;
 
         <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
     };</pre></div></div>
@@ -1086,13 +1076,19 @@
             
             <div class="content"><div class='highlight'><pre>    P.<span class="hljs-property">paintCanvas</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
 
+        <span class="hljs-keyword">if</span> (!<span class="hljs-variable language_">this</span>.<span class="hljs-property">generateVisualOutput</span>) {
+
+            <span class="hljs-variable language_">this</span>.<span class="hljs-property">dirtyOutput</span> = <span class="hljs-literal">false</span>;
+            <span class="hljs-keyword">return</span>;
+        }
+
         <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-title function_">checkOutputValuesExist</span>()) {
 
             <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">dirtyOutput</span>) {
 
                 <span class="hljs-variable language_">this</span>.<span class="hljs-property">dirtyOutput</span> = <span class="hljs-literal">false</span>;
 
-                <span class="hljs-keyword">const</span> {element, engine, width, height, gradient, choke, gradientLastUpdated } = <span class="hljs-variable language_">this</span>;</pre></div></div>
+                <span class="hljs-keyword">const</span> { element, engine, width, height, gradient } = <span class="hljs-variable language_">this</span>;</pre></div></div>
             
         </li>
         
@@ -1125,16 +1121,7 @@
             
             <div class="content"><div class='highlight'><pre>                <span class="hljs-keyword">const</span> img = engine.<span class="hljs-title function_">getImageData</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, width, height),
                     iData = img.<span class="hljs-property">data</span>,
-                    len = width * height;
-
-                <span class="hljs-keyword">const</span> now = <span class="hljs-title function_">_now</span>();
-
-                <span class="hljs-keyword">if</span> (gradientLastUpdated + choke &lt; now) {
-
-                    gradient.<span class="hljs-title function_">updateByDelta</span>();
-
-                    <span class="hljs-variable language_">this</span>.<span class="hljs-property">gradientLastUpdated</span> = now;
-                }</pre></div></div>
+                    len = width * height;</pre></div></div>
             
         </li>
         

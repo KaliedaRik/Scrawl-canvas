@@ -608,9 +608,7 @@
 
 <span class="hljs-keyword">import</span> { pushUnique, removeItem } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/utilities.js&#x27;</span>;
 
-<span class="hljs-keyword">import</span> { getDoAnimation, getResortBatchAnimations, setDoAnimation, setResortBatchAnimations } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/system-flags.js&#x27;</span>;
-
-<span class="hljs-keyword">import</span> { releaseArray, requestArray } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/array-pool.js&#x27;</span>;</pre></div></div>
+<span class="hljs-keyword">import</span> { getDoAnimation, getResortBatchAnimations, setDoAnimation, setResortBatchAnimations } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/system-flags.js&#x27;</span>;</pre></div></div>
             
         </li>
         
@@ -625,7 +623,7 @@
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { _floor, _now } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/shared-vars.js&#x27;</span>;</pre></div></div>
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">import</span> { _floor } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/shared-vars.js&#x27;</span>;</pre></div></div>
             
         </li>
         
@@ -696,7 +694,7 @@
             
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> <span class="hljs-title function_">sortAnimations</span> = (<span class="hljs-params"></span>) =&gt; {
 
-    <span class="hljs-keyword">const</span> buckets = <span class="hljs-title function_">requestArray</span>();
+    <span class="hljs-keyword">const</span> buckets = [];
 
     <span class="hljs-keyword">let</span> obj, order, i, iz;
 
@@ -708,7 +706,7 @@
 
             order = <span class="hljs-title function_">_floor</span>(obj.<span class="hljs-property">order</span>) || <span class="hljs-number">0</span>;
 
-            <span class="hljs-keyword">if</span> (!buckets[order]) buckets[order] = <span class="hljs-title function_">requestArray</span>();
+            <span class="hljs-keyword">if</span> (!buckets[order]) buckets[order] = [];
 
             buckets[order].<span class="hljs-title function_">push</span>(obj);
         }
@@ -719,13 +717,8 @@
 
         obj = buckets[i];
 
-        <span class="hljs-keyword">if</span> (obj) {
-
-            animate_sorted.<span class="hljs-title function_">push</span>(...obj);
-            <span class="hljs-title function_">releaseArray</span>(obj);
-        }
+        <span class="hljs-keyword">if</span> (obj) animate_sorted.<span class="hljs-title function_">push</span>(...obj);
     }
-    <span class="hljs-title function_">releaseArray</span>(buckets);
 };</pre></div></div>
             
         </li>
@@ -741,7 +734,7 @@
 
             </div>
             
-            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> <span class="hljs-title function_">animationLoop</span> = (<span class="hljs-params"></span>) =&gt; {
+            <div class="content"><div class='highlight'><pre><span class="hljs-keyword">const</span> <span class="hljs-title function_">animationLoop</span> = (<span class="hljs-params">timestamp</span>) =&gt; {
 
     <span class="hljs-keyword">if</span> (<span class="hljs-title function_">getResortBatchAnimations</span>()) {
 
@@ -753,9 +746,7 @@
 
         <span class="hljs-keyword">const</span> a = animate_sorted[i];
 
-        <span class="hljs-keyword">if</span> (a.<span class="hljs-property">chokedAnimation</span>) {
-
-            <span class="hljs-keyword">const</span> now = <span class="hljs-title function_">_now</span>();</pre></div></div>
+        <span class="hljs-keyword">if</span> (a.<span class="hljs-property">chokedAnimation</span>) {</pre></div></div>
             
         </li>
         
@@ -770,10 +761,10 @@
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>            <span class="hljs-keyword">if</span> (a.<span class="hljs-property">lastRun</span> + (<span class="hljs-number">825</span> / a.<span class="hljs-property">maxFrameRate</span>) &lt; now) {
+            <div class="content"><div class='highlight'><pre>            <span class="hljs-keyword">if</span> (a.<span class="hljs-property">lastRun</span> + (<span class="hljs-number">825</span> / a.<span class="hljs-property">maxFrameRate</span>) &lt; timestamp) {
 
                 a.<span class="hljs-title function_">fn</span>();
-                a.<span class="hljs-property">lastRun</span> = now;
+                a.<span class="hljs-property">lastRun</span> = timestamp;
             }
         }
         <span class="hljs-keyword">else</span> a.<span class="hljs-title function_">fn</span>();
@@ -798,7 +789,7 @@
             <div class="content"><div class='highlight'><pre><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-title function_">startCoreAnimationLoop</span> = (<span class="hljs-params"></span>) =&gt; {
 
     <span class="hljs-title function_">setDoAnimation</span>(<span class="hljs-literal">true</span>);
-    <span class="hljs-title function_">animationLoop</span>();
+    <span class="hljs-variable language_">window</span>.<span class="hljs-title function_">requestAnimationFrame</span>(animationLoop);
 };</pre></div></div>
             
         </li>

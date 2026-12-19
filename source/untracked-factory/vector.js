@@ -5,10 +5,10 @@
 // #### Imports
 import { constructors } from '../core/library.js';
 
-import { doCreate, isa_number, isa_obj, xt, xta, Ωempty } from '../helper/utilities.js';
+import { doCreate, isa_obj, xt, xta, Ωempty } from '../helper/utilities.js';
 
 // Shared constants
-import { _atan2, _cos, _isArray, _sin, _sqrt, T_VECTOR } from '../helper/shared-vars.js';
+import { _atan2, _cos, _isArray, _isFinite, _sin, _sqrt, T_VECTOR } from '../helper/shared-vars.js';
 
 // Local constants (none defined)
 
@@ -55,32 +55,29 @@ P.getXYZCoordinate = function () {
 // Vector attributes can be set directly - `myvector.x = 0`, etc. The following convenience setters are defined on the Vector prototype
 P.setX = function (x) {
 
-    if (xt(x) && isa_number(x)) this.x = x;
+    if (_isFinite(x)) this.x = x;
 
     return this;
 };
 
 P.setY = function (y) {
 
-    if (xt(y) && isa_number(y)) this.y = y;
+    if (_isFinite(y)) this.y = y;
 
     return this;
 };
 
 P.setZ = function (z) {
 
-    if (xt(z) && isa_number(z)) this.z = z;
+    if (_isFinite(z)) this.z = z;
 
     return this;
 };
 
 P.setXY = function (x, y) {
 
-    if (xta(x, y) && isa_number(x) && isa_number(y)) {
-
-        this.x = x;
-        this.y = y;
-    }
+    if (_isFinite(x)) this.x = x;
+    if (_isFinite(y)) this.y = y;
 
     return this;
 };
@@ -101,15 +98,17 @@ P.set = function (x, y, z) {
     return this;
 };
 
-P.setFromArray = function (args) {
+P.setFromArray = function (item) {
 
-    if (_isArray(args)) {
+    if (_isArray(item) && _isFinite(item[0])) {
 
-        const [x, y, z] = args;
+        const x = item[0],
+            y = item[1],
+            z = item[2];
 
-        if (isa_number(x)) this.x = x;
-        if (isa_number(y)) this.y = y;
-        if (isa_number(z)) this.z = z;
+        this.x = x;
+        if (_isFinite(y)) this.y = y;
+        if (_isFinite(z)) this.z = z;
     }
 
     return this;
@@ -117,13 +116,15 @@ P.setFromArray = function (args) {
 
 P.setFromVector = function (item) {
 
-    if (isa_obj(item)) {
+    if (item && _isFinite(item.x)) {
 
-        const {x, y, z} = item;
+        const x = item.x,
+            y = item.y,
+            z = item.z;
 
-        if (isa_number(x)) this.x = x;
-        if (isa_number(y)) this.y = y;
-        if (isa_number(z)) this.z = z;
+        this.x = x;
+        if (_isFinite(y)) this.y = y;
+        if (_isFinite(z)) this.z = z;
     }
 
     return this;
@@ -142,51 +143,71 @@ P.zero = function () {
 };
 
 // Add a Vector, or an Array of Number values, to this Vector
-P.vectorAdd = function (item = Ωempty) {
+P.vectorAdd = function (item) {
 
     if (_isArray(item)) return this.vectorAddArray(item);
 
-    const {x, y, z} = item;
+    if (item && _isFinite(item.x)) {
 
-    if (isa_number(x)) this.x += x;
-    if (isa_number(y)) this.y += y;
-    if (isa_number(z)) this.z += z;
+        const x = item.x,
+            y = item.y,
+            z = item.z;
+
+        this.x += x;
+        if (_isFinite(y)) this.y += y;
+        if (_isFinite(z)) this.z += z;
+    }
 
     return this;
 };
 
-P.vectorAddArray = function (item = []) {
+P.vectorAddArray = function (item) {
 
-    const [x, y, z] = item;
+    if (_isArray(item) && _isFinite(item[0])) {
 
-    if (isa_number(x)) this.x += x;
-    if (isa_number(y)) this.y += y;
-    if (isa_number(z)) this.z += z;
+        const x = item[0],
+            y = item[1],
+            z = item[2];
+
+        this.x += x;
+        if (_isFinite(y)) this.y += y;
+        if (_isFinite(z)) this.z += z;
+    }
 
     return this;
 };
 
 // Subtract a Vector, or an Array of Number values, from this Vector
-P.vectorSubtract = function (item = Ωempty) {
+P.vectorSubtract = function (item) {
 
     if (_isArray(item)) return this.vectorSubtractArray(item);
 
-    const {x, y, z} = item;
+    if (item && _isFinite(item.x)) {
 
-    if (isa_number(x)) this.x -= x;
-    if (isa_number(y)) this.y -= y;
-    if (isa_number(z)) this.z -= z;
+        const x = item.x,
+            y = item.y,
+            z = item.z;
+
+        this.x -= x;
+        if (_isFinite(y)) this.y -= y;
+        if (_isFinite(z)) this.z -= z;
+    }
 
     return this;
 };
 
 P.vectorSubtractArray = function (item) {
 
-    const [x, y, z] = item;
+    if (_isArray(item) && _isFinite(item[0])) {
 
-    if (isa_number(x)) this.x -= x;
-    if (isa_number(y)) this.y -= y;
-    if (isa_number(z)) this.z -= z;
+        const x = item[0],
+            y = item[1],
+            z = item[2];
+
+        this.x -= x;
+        if (_isFinite(y)) this.y -= y;
+        if (_isFinite(z)) this.z -= z;
+    }
 
     return this;
 };
@@ -194,35 +215,46 @@ P.vectorSubtractArray = function (item) {
 // Multiply all Vector attributes by the argument Number
 P.scalarMultiply = function (item) {
 
-    if (!isa_number(item)) item = 1;
+    if (_isFinite(item)) {
 
-    this.x *= item;
-    this.y *= item;
-    this.z *= item;
+        this.x *= item;
+        this.y *= item;
+        this.z *= item;
+    }
 
     return this;
 };
 
-P.vectorMultiply = function (item = Ωempty) {
+P.vectorMultiply = function (item) {
 
     if (_isArray(item)) return this.vectorMultiplyArray(item);
 
-    const {x, y, z} = item;
+    if (item && _isFinite(item.x)) {
 
-    if (isa_number(x)) this.x *= x;
-    if (isa_number(y)) this.y *= y;
-    if (isa_number(z)) this.z *= z;
+        const x = item.x,
+            y = item.y,
+            z = item.z;
+
+        this.x *= x;
+        if (_isFinite(y)) this.y *= y;
+        if (_isFinite(z)) this.z *= z;
+    }
 
     return this;
 };
 
 P.vectorMultiplyArray = function (item) {
 
-    const [x, y, z] = item;
+    if (_isArray(item) && _isFinite(item[0])) {
 
-    if (isa_number(x)) this.x *= x;
-    if (isa_number(y)) this.y *= y;
-    if (isa_number(z)) this.z *= z;
+        const x = item[0],
+            y = item[1],
+            z = item[2];
+
+        this.x *= x;
+        if (_isFinite(y)) this.y *= y;
+        if (_isFinite(z)) this.z *= z;
+    }
 
     return this;
 };
@@ -231,7 +263,7 @@ P.vectorMultiplyArray = function (item) {
 // Divide all Vector attributes by the argument Number
 P.scalarDivide = function (item) {
 
-    if (isa_number(item) && item) {
+    if (_isFinite(item) && item !== 0) {
 
         this.x /= item;
         this.y /= item;
@@ -244,24 +276,39 @@ P.scalarDivide = function (item) {
 // Get the Vector's __magnitude__ value
 P.getMagnitude = function () {
 
-    return _sqrt((this.x * this.x) + (this.y * this.y) + (this.z * this.z));
+    const x = this.x,
+        y = this.y,
+        z = this.z;
+
+    return _sqrt((x * x) + (y * y) + (z * z));
+};
+
+P.getXYMagnitude = function () {
+
+    const x = this.x,
+        y = this.y;
+
+    return _sqrt((x * x) + (y * y));
 };
 
 // Rotate a Vector by a given angle. Argument is a Number representing degrees, not radians.
-P.rotate = function (angle) {
+P.rotateXY = function (angle) {
 
-    if (!isa_number(angle)) angle = 0;
+    if (!_isFinite(angle)) angle = 0;
 
     let arg = _atan2(this.y, this.x);
     arg += (angle * 0.01745329251);
 
-    const mag = this.getMagnitude();
+    const mag = this.getXYMagnitude();
 
     this.x = mag * _cos(arg);
     this.y = mag * _sin(arg);
 
     return this;
 };
+
+// Legacy alias
+P.rotate = P.rotateXY;
 
 // Change the numerical sign of all Vector attributes
 P.reverse = function () {
@@ -279,54 +326,68 @@ P.normalize = function() {
     const val = this.getMagnitude();
 
     if (val > 0) {
+
         this.x /= val;
         this.y /= val;
         this.z /= val;
     }
+
     return this;
 };
 
 // Dot product with Vector or [x,y,z]
 P.getDot = function (item = Ωempty) {
 
+    let x, y, z;
+
     if (_isArray(item)) {
 
-        const [x, y, z] = item;
+        x = item[0];
+        y = item[1];
+        z = item[2];
+    }
+    else {
 
-        return (isa_number(x) ? x : 0) * this.x
-            + (isa_number(y) ? y : 0) * this.y
-            + (isa_number(z) ? z : 0) * this.z;
+        x = item.x;
+        y = item.y;
+        z = item.z;
     }
 
-    const { x, y, z } = item;
+    if(!_isFinite(x)) x = 0;
+    if(!_isFinite(y)) y = 0;
+    if(!_isFinite(z)) z = 0;
 
-    return (isa_number(x) ? x : 0) * this.x
-        + (isa_number(y) ? y : 0) * this.y
-        + (isa_number(z) ? z : 0) * this.z;
+    return (x * this.x) + (y * this.y) + (z * this.z);
 };
 
-// (Optional alias)
+// Legacy alias
 P.dot = P.getDot;
 
-// this += scalar * other
-P.vectorAddScaled = function (other = Ωempty, scalar = 1) {
+// this += scalar * item
+P.vectorAddScaled = function (item, scalar = 1) {
 
-    if (_isArray(other)) {
+    let x, y, z;
 
-        const [x, y, z] = other;
+    if (_isArray(item)) {
 
-        if (isa_number(x)) this.x += scalar * x;
-        if (isa_number(y)) this.y += scalar * y;
-        if (isa_number(z)) this.z += scalar * z;
+        x = item[0];
+        y = item[1];
+        z = item[2];
+    }
+    else {
 
-        return this;
+        x = item.x;
+        y = item.y;
+        z = item.z;
     }
 
-    const { x, y, z } = other;
+    if(!_isFinite(x)) x = 0;
+    if(!_isFinite(y)) y = 0;
+    if(!_isFinite(z)) z = 0;
 
-    if (isa_number(x)) this.x += scalar * x;
-    if (isa_number(y)) this.y += scalar * y;
-    if (isa_number(z)) this.z += scalar * z;
+    this.x += (scalar * x);
+    this.y += (scalar * y);
+    this.z += (scalar * z);
 
     return this;
 };

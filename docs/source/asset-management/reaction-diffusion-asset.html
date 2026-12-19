@@ -610,6 +610,7 @@
 <span class="hljs-keyword">import</span> { doCreate, mergeOver, λ<span class="hljs-literal">null</span>, λcloneError, Ωempty } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/utilities.js&#x27;</span>;
 
 <span class="hljs-keyword">import</span> { releaseCell, requestCell } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../untracked-factory/cell-fragment.js&#x27;</span>;
+<span class="hljs-keyword">import</span> { releaseFloat32Array, requestFloat32Array, releaseInt32Array, requestInt32Array } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../helper/array-pool.js&#x27;</span>;
 
 <span class="hljs-keyword">import</span> baseMix <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../mixin/base.js&#x27;</span>;
 <span class="hljs-keyword">import</span> assetMix <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../mixin/asset.js&#x27;</span>;
@@ -933,9 +934,14 @@ P.<span class="hljs-property">saveAsPacket</span> = <span class="hljs-keyword">f
                 <a class="ss" href="#section-19">&#x00a7;</a>
               </div>
               <h4 id="kill-management">Kill management</h4>
-<p>No additional kill functionality required</p>
 
             </div>
+            
+            <div class="content"><div class='highlight'><pre>P.<span class="hljs-property">factoryKill</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+
+    <span class="hljs-title function_">releaseFloat32Array</span>(...<span class="hljs-variable language_">this</span>.<span class="hljs-property">dataArrays</span>);
+    <span class="hljs-title function_">releaseInt32Array</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">rowAbove</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">rowBelow</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">colLeft</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">colRight</span>);
+};</pre></div></div>
             
         </li>
         
@@ -1416,12 +1422,24 @@ G.<span class="hljs-property">generation</span> = <span class="hljs-keyword">fun
             <span class="hljs-keyword">let</span> generation = currentGeneration,
                 sourceFlag = currentSource;
 
+            <span class="hljs-keyword">const</span> killPlusFeed = killRate + feedRate;
+
             <span class="hljs-keyword">while</span> (iterations &lt; drawEvery) {
 
-                <span class="hljs-keyword">if</span> (sourceFlag) [destA, sourceA, destB, sourceB] = dataArrays;
-                <span class="hljs-keyword">else</span> [sourceA, destA, sourceB, destB] = dataArrays;
+                <span class="hljs-keyword">if</span> (sourceFlag) {
 
-                <span class="hljs-keyword">const</span> killPlusFeed = killRate + feedRate;
+                    destA = dataArrays[<span class="hljs-number">0</span>];
+                    sourceA = dataArrays[<span class="hljs-number">1</span>];
+                    destB = dataArrays[<span class="hljs-number">2</span>];
+                    sourceB = dataArrays[<span class="hljs-number">3</span>];
+                }
+                <span class="hljs-keyword">else</span> {
+
+                    sourceA = dataArrays[<span class="hljs-number">0</span>];
+                    destA = dataArrays[<span class="hljs-number">1</span>];
+                    sourceB = dataArrays[<span class="hljs-number">2</span>];
+                    destB = dataArrays[<span class="hljs-number">3</span>];
+                }
 
                 <span class="hljs-keyword">let</span> index,
                     rowAboveIndex, rowHere, rowBelowIndex,
@@ -1546,14 +1564,16 @@ G.<span class="hljs-property">generation</span> = <span class="hljs-keyword">fun
 
             <span class="hljs-variable language_">this</span>.<span class="hljs-property">dirtyScene</span> = <span class="hljs-literal">false</span>;
 
+            <span class="hljs-title function_">releaseInt32Array</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">rowAbove</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">rowBelow</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">colLeft</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">colRight</span>);
+
             element.<span class="hljs-property">width</span> = width;
             element.<span class="hljs-property">height</span> = height;
 
             <span class="hljs-keyword">const</span> len = width * height,
-                rowAbove = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Int32Array</span>(height),
-                rowBelow = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Int32Array</span>(height),
-                colLeft = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Int32Array</span>(width),
-                colRight = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Int32Array</span>(width);
+                rowAbove = <span class="hljs-title function_">requestInt32Array</span>(height),
+                rowBelow = <span class="hljs-title function_">requestInt32Array</span>(height),
+                colLeft = <span class="hljs-title function_">requestInt32Array</span>(width),
+                colRight = <span class="hljs-title function_">requestInt32Array</span>(width);
 
             <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> row = <span class="hljs-number">0</span>; row &lt; height; row++) {
 
@@ -1570,9 +1590,7 @@ G.<span class="hljs-property">generation</span> = <span class="hljs-keyword">fun
             <span class="hljs-variable language_">this</span>.<span class="hljs-property">rowAbove</span> = rowAbove;
             <span class="hljs-variable language_">this</span>.<span class="hljs-property">rowBelow</span> = rowBelow;
             <span class="hljs-variable language_">this</span>.<span class="hljs-property">colLeft</span> = colLeft;
-            <span class="hljs-variable language_">this</span>.<span class="hljs-property">colRight</span> = colRight;
-
-            dataArrays.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;</pre></div></div>
+            <span class="hljs-variable language_">this</span>.<span class="hljs-property">colRight</span> = colRight;</pre></div></div>
             
         </li>
         
@@ -1587,10 +1605,14 @@ G.<span class="hljs-property">generation</span> = <span class="hljs-keyword">fun
 
             </div>
             
-            <div class="content"><div class='highlight'><pre>            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; i++) {
+            <div class="content"><div class='highlight'><pre>            <span class="hljs-title function_">releaseFloat32Array</span>(...dataArrays);
+            dataArrays.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
 
-                dataArrays.<span class="hljs-title function_">push</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Float32Array</span>(len));
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; i++) {
+
+                dataArrays.<span class="hljs-title function_">push</span>(<span class="hljs-title function_">requestFloat32Array</span>(len));
             }
+
             <span class="hljs-variable language_">this</span>.<span class="hljs-property">currentSource</span> = <span class="hljs-number">0</span>;
 
             <span class="hljs-keyword">const</span> [sourceA, destA, sourceB, destB] = dataArrays;

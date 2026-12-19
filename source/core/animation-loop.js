@@ -13,8 +13,6 @@ import { pushUnique, removeItem } from '../helper/utilities.js';
 
 import { getDoAnimation, getResortBatchAnimations, setDoAnimation, setResortBatchAnimations } from '../helper/system-flags.js';
 
-import { releaseArray, requestArray } from '../helper/array-pool.js';
-
 // Shared constants
 import { _floor } from '../helper/shared-vars.js';
 
@@ -42,7 +40,7 @@ export const animateIncludes = (val) => animate.includes(val);
 // Scrawl-canvas animation sorter uses a 'bucket sort' algorithm
 const sortAnimations = () => {
 
-    const buckets = requestArray();
+    const buckets = [];
 
     let obj, order, i, iz;
 
@@ -54,7 +52,7 @@ const sortAnimations = () => {
 
             order = _floor(obj.order) || 0;
 
-            if (!buckets[order]) buckets[order] = requestArray();
+            if (!buckets[order]) buckets[order] = [];
 
             buckets[order].push(obj);
         }
@@ -65,13 +63,8 @@ const sortAnimations = () => {
 
         obj = buckets[i];
 
-        if (obj) {
-
-            animate_sorted.push(...obj);
-            releaseArray(obj);
-        }
+        if (obj) animate_sorted.push(...obj);
     }
-    releaseArray(buckets);
 };
 
 // The __requestAnimationFrame__ function
